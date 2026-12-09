@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="root" spacing="8" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pl.warehousemanager.ui.NewOrderController">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Sposób realizacji:"/>
+        <ComboBox fx:id="deliveryTypeBox" prefWidth="170"/>
+    </HBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <TextField fx:id="customerNameField" promptText="Imię i nazwisko klienta" prefWidth="220"/>
+        <TextField fx:id="customerPhoneField" promptText="Telefon" prefWidth="140"/>
+        <TextField fx:id="shippingAddressField" promptText="Adres dostawy (tylko wysyłka)" prefWidth="320"/>
+    </HBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <ComboBox fx:id="productBox" promptText="Produkt" prefWidth="420"/>
+        <TextField fx:id="quantityField" promptText="Ilość" prefWidth="80"/>
+        <Button text="Dodaj pozycję" onAction="#onAddLine"/>
+    </HBox>
+    <TableView fx:id="linesTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="skuColumn" text="SKU" prefWidth="80"/>
+            <TableColumn fx:id="productColumn" text="Produkt" prefWidth="300"/>
+            <TableColumn fx:id="quantityColumn" text="Ilość" prefWidth="60"/>
+            <TableColumn fx:id="priceColumn" text="Cena (zł)" prefWidth="90"/>
+            <TableColumn fx:id="valueColumn" text="Wartość (zł)" prefWidth="100"/>
+        </columns>
+    </TableView>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Button fx:id="removeButton" text="Usuń pozycję" onAction="#onRemoveLine"/>
+        <Label fx:id="totalLabel"/>
+    </HBox>
+    <HBox spacing="8">
+        <Button text="Zapisz zamówienie" onAction="#onSave"/>
+        <Button text="Wyczyść" onAction="#onClear"/>
+    </HBox>
+    <Label fx:id="statusLabel" wrapText="true"/>
+</VBox>

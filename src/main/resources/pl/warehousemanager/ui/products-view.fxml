@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="root" spacing="8" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pl.warehousemanager.ui.ProductsController">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+    <Label text="Produkty"/>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <TextField fx:id="searchField" promptText="Nazwa lub SKU" onAction="#onSearch"/>
+        <ComboBox fx:id="categoryFilter" promptText="Wszystkie kategorie"/>
+        <ComboBox fx:id="manufacturerFilter" promptText="Wszyscy producenci"/>
+        <Button text="Szukaj" onAction="#onSearch"/>
+        <Button text="Wyczyść filtry" onAction="#onClearFilters"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="skuColumn" text="SKU" prefWidth="70"/>
+            <TableColumn fx:id="nameColumn" text="Nazwa" prefWidth="190"/>
+            <TableColumn fx:id="categoryColumn" text="Kategoria" prefWidth="115"/>
+            <TableColumn fx:id="manufacturerColumn" text="Producent" prefWidth="80"/>
+            <TableColumn fx:id="purchasePriceColumn" text="Cena zakupu" prefWidth="80"/>
+            <TableColumn fx:id="salePriceColumn" text="Cena sprzedaży" prefWidth="95"/>
+            <TableColumn fx:id="physicalColumn" text="Stan fizyczny" prefWidth="85"/>
+            <TableColumn fx:id="reservedColumn" text="Zarezerwowane" prefWidth="90"/>
+            <TableColumn fx:id="availableColumn" text="Dostępne" prefWidth="65"/>
+            <TableColumn fx:id="minStockColumn" text="Próg" prefWidth="45"/>
+            <TableColumn fx:id="activeColumn" text="Aktywny" prefWidth="60"/>
+        </columns>
+    </TableView>
+    <VBox fx:id="adminPane" spacing="8">
+        <Label text="Produkt - zaznacz wiersz w tabeli, aby go edytować (ceny w zł)"/>
+        <HBox spacing="8">
+            <TextField fx:id="skuField" promptText="SKU" prefWidth="100"/>
+            <TextField fx:id="nameField" promptText="Nazwa" prefWidth="240"/>
+            <ComboBox fx:id="categoryBox" promptText="Kategoria" prefWidth="170"/>
+            <ComboBox fx:id="manufacturerBox" promptText="Producent" prefWidth="150"/>
+        </HBox>
+        <HBox spacing="8">
+            <TextField fx:id="purchasePriceField" promptText="Cena zakupu" prefWidth="110"/>
+            <TextField fx:id="salePriceField" promptText="Cena sprzedaży" prefWidth="110"/>
+            <TextField fx:id="minStockField" text="0" promptText="Próg niskiego stanu" prefWidth="130"/>
+        </HBox>
+        <HBox spacing="8">
+            <Button text="Dodaj jako nowy" onAction="#onAdd"/>
+            <Button fx:id="saveButton" text="Zapisz zmiany" onAction="#onSave"/>
+            <Button fx:id="activeButton" text="Dezaktywuj" onAction="#onToggleActive"/>
+            <Button text="Wyczyść formularz" onAction="#onClearForm"/>
+        </HBox>
+    </VBox>
+    <Label fx:id="statusLabel"/>
+</VBox>

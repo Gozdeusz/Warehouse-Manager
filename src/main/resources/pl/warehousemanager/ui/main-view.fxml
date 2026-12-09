@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+
+<BorderPane fx:id="root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pl.warehousemanager.ui.MainController">
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+            <Button text="Panel główny" onAction="#onHome"/>
+            <Button text="Produkty" onAction="#onProducts"/>
+            <Button text="Dostawy" onAction="#onDeliveries"/>
+            <Button text="Zamówienia" onAction="#onOrders"/>
+            <Button text="Historia magazynu" onAction="#onHistory"/>
+            <Button fx:id="dictionariesButton" text="Słowniki" onAction="#onDictionaries"/>
+            <Button fx:id="usersButton" text="Użytkownicy" onAction="#onUsers"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="userLabel"/>
+            <Button text="Wyloguj" onAction="#onLogout"/>
+        </HBox>
+    </top>
+    <center>
+        <Label text="Panel główny - statystyki zostaną dodane w kolejnych etapach."/>
+    </center>
+</BorderPane>

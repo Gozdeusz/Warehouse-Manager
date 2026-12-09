@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+
+<TabPane fx:id="tabs" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="pl.warehousemanager.ui.OrdersController" tabClosingPolicy="UNAVAILABLE">
+    <Tab fx:id="listTab" text="Lista zamówień"/>
+    <Tab fx:id="newOrderTab" text="Nowe zamówienie"/>
+</TabPane>
