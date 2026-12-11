@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
@@ -12,10 +11,6 @@
 
 <VBox fx:id="root" spacing="8" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pl.warehousemanager.ui.StockHistoryController">
-    <padding>
-        <Insets top="10" right="10" bottom="10" left="10"/>
-    </padding>
-    <Label text="Historia magazynu"/>
     <HBox spacing="8" alignment="CENTER_LEFT">
         <ComboBox fx:id="productFilter" promptText="Wszystkie produkty" prefWidth="280"/>
         <ComboBox fx:id="typeFilter" promptText="Wszystkie typy"/>
@@ -25,12 +20,15 @@
         <Button text="Wyczyść filtry" onAction="#onClearFilters"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label text="Brak ruchów spełniających kryteria."/>
+        </placeholder>
         <columns>
             <TableColumn fx:id="dateColumn" text="Data i czas" prefWidth="130"/>
             <TableColumn fx:id="skuColumn" text="SKU" prefWidth="80"/>
             <TableColumn fx:id="productColumn" text="Produkt" prefWidth="220"/>
-            <TableColumn fx:id="typeColumn" text="Typ ruchu" prefWidth="140"/>
-            <TableColumn fx:id="deltaColumn" text="Zmiana" prefWidth="70"/>
+            <TableColumn fx:id="typeColumn" text="Typ ruchu" prefWidth="165"/>
+            <TableColumn fx:id="deltaColumn" styleClass="number" text="Zmiana" prefWidth="70"/>
             <TableColumn fx:id="referenceColumn" text="Dokument" prefWidth="110"/>
             <TableColumn fx:id="userColumn" text="Użytkownik" prefWidth="150"/>
         </columns>

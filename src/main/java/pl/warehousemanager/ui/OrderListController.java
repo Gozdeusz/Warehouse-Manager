@@ -3,6 +3,7 @@ package pl.warehousemanager.ui;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -29,6 +30,7 @@ import java.util.Objects;
 public class OrderListController {
 
     private static final Logger log = LoggerFactory.getLogger(OrderListController.class);
+    private static final PseudoClass ERROR = PseudoClass.getPseudoClass("error");
     private static final Duration REFRESH_INTERVAL = Duration.seconds(30);
 
     @FXML
@@ -48,7 +50,7 @@ public class OrderListController {
     @FXML
     private TableColumn<Order, String> deliveryColumn;
     @FXML
-    private TableColumn<Order, String> statusColumn;
+    private TableColumn<Order, OrderStatus> statusColumn;
     @FXML
     private TableColumn<Order, String> totalColumn;
     @FXML
@@ -98,7 +100,7 @@ public class OrderListController {
         Tables.column(customerColumn, Order::customerName);
         Tables.column(phoneColumn, Order::customerPhone);
         Tables.column(deliveryColumn, order -> Labels.deliveryType(order.deliveryType()));
-        Tables.column(statusColumn, order -> Labels.orderStatus(order.status()));
+        Tables.orderStatus(statusColumn, Order::status);
         Tables.column(totalColumn, order -> Labels.money(order.totalAmount()));
         Tables.column(reservedColumn,
                 order -> order.status() == OrderStatus.NEW ? Labels.dateTime(order.reservedUntil()) : "");
@@ -170,6 +172,7 @@ public class OrderListController {
             return;
         }
         UiTasks.run(() -> action.apply(order.id()), changed -> {
+            statusLabel.pseudoClassStateChanged(ERROR, false);
             statusLabel.setText(String.format(changed ? doneMessage : unchangedMessage, order.number()));
             refresh();
         }, error -> {
@@ -185,6 +188,7 @@ public class OrderListController {
         }
         UiTasks.run(() -> orderService.find(statusFilter.getValue()), this::showOrders, error -> {
             log.warn("Automatic refresh of the order list failed", error);
+            statusLabel.pseudoClassStateChanged(ERROR, true);
             statusLabel.setText("Nie udało się odświeżyć listy zamówień. Spróbuj przyciskiem „Odśwież”.");
         });
     }

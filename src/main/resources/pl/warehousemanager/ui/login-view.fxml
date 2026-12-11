@@ -4,15 +4,19 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<StackPane styleClass="login-screen" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="pl.warehousemanager.ui.LoginController">
-    <VBox fx:id="form" spacing="10" maxWidth="280" maxHeight="-Infinity">
-        <Label text="Warehouse Manager - logowanie"/>
-        <TextField fx:id="usernameField" promptText="Login"/>
-        <PasswordField fx:id="passwordField" promptText="Hasło"/>
-        <Button text="Zaloguj" defaultButton="true" onAction="#onLogin"/>
+    <VBox styleClass="login-box" alignment="CENTER" maxWidth="-Infinity" maxHeight="-Infinity">
+        <ImageView fx:id="logo" fitWidth="360" fitHeight="96" preserveRatio="true" smooth="true"/>
+        <VBox fx:id="form" styleClass="login-card" prefWidth="360">
+            <Label text="Zaloguj się, aby kontynuować." styleClass="muted"/>
+            <TextField fx:id="usernameField" promptText="Login"/>
+            <PasswordField fx:id="passwordField" promptText="Hasło"/>
+            <Button text="Zaloguj" defaultButton="true" onAction="#onLogin" maxWidth="Infinity"/>
+        </VBox>
     </VBox>
 </StackPane>

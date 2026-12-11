@@ -3,6 +3,8 @@ package pl.warehousemanager.ui;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.layout.Region;
+import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pl.warehousemanager.exception.BusinessException;
@@ -39,14 +41,21 @@ public final class Dialogs {
     public static boolean confirm(String message) {
         ButtonType yes = new ButtonType("Tak", ButtonBar.ButtonData.YES);
         ButtonType no = new ButtonType("Nie", ButtonBar.ButtonData.NO);
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, yes, no);
-        alert.setHeaderText(null);
+        Alert alert = prepare(new Alert(Alert.AlertType.CONFIRMATION, message, yes, no));
         return alert.showAndWait().filter(yes::equals).isPresent();
     }
 
     private static void show(Alert.AlertType type, String message) {
-        Alert alert = new Alert(type, message);
+        prepare(new Alert(type, message)).show();
+    }
+
+    /** Every message window gets the application's title, logo and style. */
+    private static Alert prepare(Alert alert) {
+        alert.setTitle(Navigator.APP_TITLE);
         alert.setHeaderText(null);
-        alert.show();
+        ((Stage) alert.getDialogPane().getScene().getWindow()).getIcons().setAll(Icons.appLogo());
+        alert.getDialogPane().getStylesheets().add(Styles.STYLESHEET);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE); // otherwise a long message is cut to one line
+        return alert;
     }
 }

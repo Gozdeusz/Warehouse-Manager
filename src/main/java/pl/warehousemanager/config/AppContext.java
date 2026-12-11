@@ -20,12 +20,12 @@ import pl.warehousemanager.service.StockHistoryService;
 import pl.warehousemanager.service.SupplierService;
 import pl.warehousemanager.service.UserService;
 import pl.warehousemanager.ui.DeliveriesController;
-import pl.warehousemanager.ui.DictionariesController;
 import pl.warehousemanager.ui.LoginController;
 import pl.warehousemanager.ui.MainController;
 import pl.warehousemanager.ui.Navigator;
 import pl.warehousemanager.ui.OrdersController;
 import pl.warehousemanager.ui.ProductsController;
+import pl.warehousemanager.ui.SettingsController;
 import pl.warehousemanager.ui.StockHistoryController;
 import pl.warehousemanager.ui.SuppliersController;
 import pl.warehousemanager.ui.UsersController;
@@ -69,7 +69,7 @@ public final class AppContext implements AutoCloseable {
                         productService),
                 StockHistoryController.class, navigator -> new StockHistoryController(historyService, productService),
                 OrdersController.class, navigator -> new OrdersController(orderService, productService, navigator),
-                DictionariesController.class, navigator -> new DictionariesController(dictionaryService, navigator),
+                SettingsController.class, navigator -> new SettingsController(dictionaryService, navigator),
                 SuppliersController.class, navigator -> new SuppliersController(supplierService));
     }
 

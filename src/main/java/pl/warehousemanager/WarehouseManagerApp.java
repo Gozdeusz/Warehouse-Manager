@@ -10,6 +10,7 @@ import pl.warehousemanager.config.AppConfig;
 import pl.warehousemanager.config.AppContext;
 import pl.warehousemanager.ui.Dialogs;
 import pl.warehousemanager.ui.Navigator;
+import pl.warehousemanager.ui.Styles;
 
 import java.nio.file.Path;
 
@@ -42,6 +43,7 @@ public class WarehouseManagerApp extends Application {
             return;
         }
         Thread.currentThread().setUncaughtExceptionHandler((thread, error) -> Dialogs.showError(error));
+        Styles.loadFonts();
         new Navigator(stage, context::createController).showLogin();
         stage.show();
     }

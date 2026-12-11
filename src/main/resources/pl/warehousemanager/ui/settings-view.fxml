@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+
+<TabPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="pl.warehousemanager.ui.SettingsController" tabClosingPolicy="UNAVAILABLE">
+    <Tab fx:id="usersTab" text="Użytkownicy"/>
+    <Tab fx:id="categoriesTab" text="Kategorie"/>
+    <Tab fx:id="manufacturersTab" text="Producenci"/>
+    <Tab fx:id="suppliersTab" text="Dostawcy"/>
+</TabPane>

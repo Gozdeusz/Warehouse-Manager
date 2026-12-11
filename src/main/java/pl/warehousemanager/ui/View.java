@@ -10,7 +10,7 @@ public enum View {
     ORDER_LIST("order-list-view.fxml", "Lista zamówień"),
     NEW_ORDER("new-order-view.fxml", "Nowe zamówienie"),
     HISTORY("history-view.fxml", "Historia magazynu"),
-    DICTIONARIES("dictionaries-view.fxml", "Słowniki"),
+    SETTINGS("settings-view.fxml", "Ustawienia"),
     DICTIONARY("dictionary-view.fxml", "Słownik"),
     SUPPLIERS("suppliers-view.fxml", "Dostawcy");
 

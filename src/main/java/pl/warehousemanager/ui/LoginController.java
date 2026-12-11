@@ -4,12 +4,15 @@ import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import pl.warehousemanager.service.AuthService;
 
 public class LoginController {
 
     @FXML
     private Parent form;
+    @FXML
+    private ImageView logo;
     @FXML
     private TextField usernameField;
     @FXML
@@ -21,6 +24,11 @@ public class LoginController {
     public LoginController(AuthService authService, Navigator navigator) {
         this.authService = authService;
         this.navigator = navigator;
+    }
+
+    @FXML
+    private void initialize() {
+        logo.setImage(Icons.loginLogo());
     }
 
     @FXML

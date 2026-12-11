@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96">
+  
+  <g transform="translate(8, 8)">
+    <rect x="2" y="2" width="76" height="76" rx="12" fill="#141715" stroke="#B4F028" stroke-width="2.8" />
+
+    
+    <path d="M17 17 V63 M63 17 V63 M14 41 H66 M14 62 H66" stroke="#F4F6F2" stroke-width="3" stroke-linecap="square" />
+
+    
+    <rect x="22" y="22" width="18" height="15" rx="2" fill="#B4F028" />
+    <path d="M29 22 V27 H33 V22" fill="#141715" />
+
+    <path d="M45 23 V36 M49 23 V36 M54 23 V36 M57 23 V36" stroke="#F4F6F2" stroke-width="2.2" stroke-linecap="square" opacity="0.7" />
+
+    
+    <rect x="22" y="46" width="20" height="12" rx="2" fill="#232825" stroke="#B4F6F2" stroke-width="2" />
+    <rect x="46" y="45" width="12" height="13" rx="2" fill="#B4F028" />
+  </g>
+
+  
+  <text x="104" y="54" fill="#F4F6F2" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="900" letter-spacing="3">STASH</text>
+
+  
+  <text x="106" y="74" fill="#B4F028" font-family="Courier New, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.8">warehouse manager</text>
+</svg>

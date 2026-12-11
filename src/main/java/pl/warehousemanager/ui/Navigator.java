@@ -1,8 +1,10 @@
 package pl.warehousemanager.ui;
 
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 
@@ -17,9 +19,12 @@ public final class Navigator {
         Object create(Class<?> type, Navigator navigator);
     }
 
-    private static final String APP_TITLE = "Warehouse Manager";
-    private static final double WIDTH = 1024;
-    private static final double HEIGHT = 768;
+    static final String APP_TITLE = "Stash - Warehouse Manager";
+    private static final double WIDTH = 1440;
+    private static final double HEIGHT = 900;
+    private static final double MIN_WIDTH = 1000;
+    private static final double MIN_HEIGHT = 640;
+    private static final double TITLE_BAR = 40;
 
     private final Stage stage;
     private final ControllerFactory controllers;
@@ -60,10 +65,17 @@ public final class Navigator {
     private void showScreen(View view) {
         Parent root = load(view);
         if (stage.getScene() == null) {
-            stage.setScene(new Scene(root, WIDTH, HEIGHT));
+            Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+            Scene scene = new Scene(root, Math.min(WIDTH, screen.getWidth()),
+                    Math.min(HEIGHT, screen.getHeight() - TITLE_BAR));
+            scene.getStylesheets().add(Styles.STYLESHEET);
+            stage.setScene(scene);
+            stage.setMinWidth(MIN_WIDTH);
+            stage.setMinHeight(MIN_HEIGHT);
+            stage.setTitle(APP_TITLE);
+            stage.getIcons().setAll(Icons.appLogo());
         } else {
             stage.getScene().setRoot(root);
         }
-        stage.setTitle(APP_TITLE + " - " + view.title());
     }
 }

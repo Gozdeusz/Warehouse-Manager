@@ -1,0 +1,457 @@
+/* Warehouse Manager - the single stylesheet of the application (TECHNICAL_DESIGN 1).
+   Variant A: black menu, light content, lime accent. Fonts: Manrope (text), Barlow Condensed (headings). */
+
+.root {
+    -wm-ink: #111111;
+    -wm-accent: #C8F135;
+    -wm-accent-soft: #E6F6B0;
+    -wm-bg: #F2F2EF;
+    -wm-surface: #FFFFFF;
+    -wm-line: #E3E3DE;
+    -wm-line-strong: #C9C9C2;
+    -wm-muted: #6B6B6B;
+    -wm-success: #237A3B;
+    -wm-danger: #B3261E;
+    -wm-icon-color: -wm-ink;
+
+    /* Modena colours, so that the standard controls follow the palette */
+    -fx-base: #FFFFFF;
+    -fx-background: -wm-bg;
+    -fx-control-inner-background: -wm-surface;
+    -fx-control-inner-background-alt: -wm-surface;
+    -fx-accent: -wm-accent;
+    -fx-selection-bar-non-focused: -wm-accent-soft;
+    -fx-cell-hover-color: #F4F4EF;
+    -fx-focus-color: -wm-ink;
+    -fx-faint-focus-color: transparent;
+    -fx-table-cell-border-color: #EFEFEA;
+
+    -fx-font-family: "Manrope";
+    -fx-font-size: 13px;
+}
+
+/* Text */
+
+.page-title {
+    -fx-font-family: "Barlow Condensed";
+    -fx-font-size: 32px;
+    -fx-text-fill: -wm-ink;
+}
+
+.section-title {
+    -fx-font-family: "Manrope SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -wm-ink;
+    -fx-padding: 6 0 0 0;
+}
+
+.total {
+    -fx-font-family: "Manrope SemiBold";
+}
+
+.muted,
+.details {
+    -fx-text-fill: -wm-muted;
+}
+
+.status-message {
+    -fx-font-family: "Manrope SemiBold";
+    -fx-text-fill: -wm-success;
+}
+
+.status-message:error {
+    -fx-text-fill: -wm-danger;
+}
+
+/* Buttons */
+
+.button {
+    -fx-background-color: -wm-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-border-color: -wm-line-strong;
+    -fx-border-radius: 999;
+    -fx-text-fill: -wm-ink;
+    -fx-font-family: "Manrope SemiBold";
+    -fx-padding: 7 16;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #EDEDE8;
+}
+
+.button:pressed {
+    -fx-background-color: #E0E0DA;
+}
+
+.button:focused {
+    -fx-border-color: -wm-ink;
+}
+
+.button:default,
+.button.primary {
+    -fx-background-color: -wm-ink;
+    -fx-border-color: -wm-ink;
+    -fx-text-fill: #FFFFFF;
+}
+
+.button:default:hover,
+.button.primary:hover {
+    -fx-background-color: #2E2E2E;
+}
+
+.button:default:pressed,
+.button.primary:pressed {
+    -fx-background-color: #000000;
+}
+
+.button.danger {
+    -fx-text-fill: -wm-danger;
+}
+
+.button.danger:hover {
+    -fx-background-color: #FBE9E7;
+}
+
+/* Main window: menu on the left, the current module on the right */
+
+.sidebar {
+    -fx-background-color: -wm-ink;
+    -fx-padding: 22 14 18 14;
+    -fx-spacing: 4;
+    -fx-pref-width: 240;
+}
+
+.brand {
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+    -fx-padding: 0 6 22 6;
+}
+
+.brand-name {
+    -fx-font-family: "Barlow Condensed";
+    -fx-font-size: 28px;
+    -fx-text-fill: #FFFFFF;
+}
+
+.sidebar .nav-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #A3A3A3;
+    -fx-font-size: 13.5px;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 12;
+    -fx-padding: 9 14;
+    -wm-icon-color: #A3A3A3;
+}
+
+.sidebar .nav-button:hover {
+    -fx-background-color: #222222;
+    -fx-text-fill: #FFFFFF;
+    -wm-icon-color: #FFFFFF;
+}
+
+.sidebar .nav-button:pressed {
+    -fx-background-color: #2A2A2A;
+}
+
+.sidebar .nav-button:current {
+    -fx-background-color: -wm-accent;
+    -fx-text-fill: -wm-ink;
+    -wm-icon-color: -wm-ink;
+}
+
+/* Icons (Tabler Icons) take the colour of the element they are in */
+.icon-outline {
+    -fx-fill: transparent;
+    -fx-stroke: -wm-icon-color;
+    -fx-stroke-width: 2;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.icon-filled {
+    -fx-fill: -wm-icon-color;
+    -fx-stroke: transparent;
+}
+
+.sidebar-user {
+    -fx-text-fill: #8A8A8A;
+    -fx-font-size: 12px;
+    -fx-padding: 0 8 8 8;
+}
+
+.content {
+    -fx-padding: 18 22 14 22;
+    -fx-spacing: 14;
+}
+
+/* Login screen */
+
+.login-screen {
+    -fx-background-color: -wm-ink;
+}
+
+.login-box {
+    -fx-spacing: 28;
+}
+
+.login-card {
+    -fx-background-color: -wm-surface;
+    -fx-background-radius: 20;
+    -fx-padding: 32 32 28 32;
+    -fx-spacing: 12;
+}
+
+.login-card .button {
+    -fx-padding: 9 16;
+}
+
+/* Text fields, combo boxes and date pickers */
+
+.text-field {
+    -fx-background-color: -wm-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-color: -wm-line-strong;
+    -fx-border-radius: 10;
+    -fx-padding: 6 10;
+    -fx-prompt-text-fill: #9A9A94;
+}
+
+.text-field:focused {
+    -fx-border-color: -wm-ink;
+}
+
+/* Selected text: dark letters on the accent colour (white ones blended into it) */
+.text-input:focused {
+    -fx-highlight-fill: -wm-accent;
+    -fx-highlight-text-fill: -wm-ink;
+}
+
+.combo-box-base {
+    -fx-background-color: -wm-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-color: -wm-line-strong;
+    -fx-border-radius: 10;
+}
+
+.combo-box-base:hover {
+    -fx-border-color: #9A9A94;
+}
+
+.combo-box-base:focused,
+.combo-box-base:showing {
+    -fx-border-color: -wm-ink;
+}
+
+.combo-box-base > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 10 0 4;
+}
+
+.combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: -wm-muted;
+}
+
+.combo-box > .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 6 10;
+}
+
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.combo-box-popup > .list-view {
+    -fx-background-color: -wm-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-color: -wm-line;
+    -fx-border-radius: 10;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 16, 0, 0, 4);
+}
+
+.combo-box-popup .list-cell {
+    -fx-padding: 6 10;
+}
+
+/* Tables */
+
+.table-view {
+    -fx-background-color: -wm-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12;
+    -fx-border-color: -wm-line;
+    -fx-border-radius: 12;
+    -fx-padding: 4 6;
+}
+
+.table-view .column-header-background,
+.table-view .column-header-background .filler,
+.table-view .show-hide-columns-button {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header,
+.table-view .column-header-background .filler {
+    -fx-border-color: -wm-line;
+    -fx-border-width: 0 0 1 0;
+    -fx-size: 34;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+}
+
+.table-view .column-header > .label {
+    -fx-font-family: "Manrope SemiBold";
+    -fx-font-size: 12px;
+    -fx-text-fill: -wm-muted;
+    -fx-alignment: center-left;
+    -fx-padding: 0 8;
+}
+
+.table-view .column-header.number > .label {
+    -fx-alignment: center-right;
+}
+
+.table-row-cell {
+    -fx-cell-size: 32;
+}
+
+.table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 0 8;
+    -fx-alignment: center-left;
+}
+
+.table-cell.number {
+    -fx-alignment: center-right;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -wm-muted;
+}
+
+.status-pill {
+    -fx-background-radius: 999;
+    -fx-padding: 2 10;
+    -fx-font-family: "Manrope SemiBold";
+    -fx-font-size: 12px;
+}
+
+.status-pill.status-new {
+    -fx-background-color: #FBE3B4;
+    -fx-text-fill: #6B4200;
+}
+
+.status-pill.status-paid {
+    -fx-background-color: -wm-accent-soft;
+    -fx-text-fill: #2F4000;
+}
+
+.status-pill.status-shipped {
+    -fx-background-color: #DCE7FA;
+    -fx-text-fill: #1C3F7A;
+}
+
+.status-pill.status-completed {
+    -fx-background-color: -wm-ink;
+    -fx-text-fill: #FFFFFF;
+}
+
+.status-pill.status-cancelled {
+    -fx-background-color: #F8D7D3;
+    -fx-text-fill: #8A1F14;
+}
+
+.status-pill.status-expired {
+    -fx-background-color: #E6E6E1;
+    -fx-text-fill: #55554F;
+}
+
+/* Tabs: the selected one is underlined */
+
+.tab-pane > .tab-header-area {
+    -fx-padding: 0 0 10 0;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: transparent;
+    -fx-border-color: -wm-line;
+    -fx-border-width: 0 0 1 0;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-padding: 6 16 8 16;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-border-color: -wm-ink;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
+    -fx-font-family: "Manrope SemiBold";
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -wm-muted;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected > .tab-container > .tab-label {
+    -fx-text-fill: -wm-ink;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab > .tab-container > .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+.tab-pane > .tab-content-area {
+    -fx-background-color: transparent;
+}
+
+/* Scroll bars, tooltips and dialogs */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar > .thumb {
+    -fx-background-color: #D2D2CB;
+    -fx-background-insets: 2;
+    -fx-background-radius: 999;
+}
+
+.scroll-bar > .increment-button,
+.scroll-bar > .decrement-button {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar > .increment-button > .increment-arrow,
+.scroll-bar > .decrement-button > .decrement-arrow {
+    -fx-background-color: #A0A09A;
+}
+
+.tooltip {
+    -fx-background-color: -wm-ink;
+    -fx-background-radius: 8;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+    -fx-padding: 6 10;
+}
+
+.dialog-pane {
+    -fx-background-color: -wm-surface;
+}
+
+.dialog-pane > .content.label {
+    -fx-font-size: 13.5px;
+    -fx-padding: 18 22 10 22;
+}

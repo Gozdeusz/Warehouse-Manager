@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -11,42 +10,45 @@
 
 <VBox fx:id="root" spacing="8" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pl.warehousemanager.ui.OrderListController">
-    <padding>
-        <Insets top="10" right="10" bottom="10" left="10"/>
-    </padding>
     <HBox spacing="8" alignment="CENTER_LEFT">
         <ComboBox fx:id="statusFilter" promptText="Wszystkie statusy" prefWidth="200"/>
         <Button text="Pokaż wszystkie" onAction="#onShowAll"/>
         <Button text="Odśwież" onAction="#onRefresh"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label text="Brak zamówień."/>
+        </placeholder>
         <columns>
-            <TableColumn fx:id="numberColumn" text="Numer" prefWidth="95"/>
-            <TableColumn fx:id="createdColumn" text="Utworzone" prefWidth="115"/>
+            <TableColumn fx:id="numberColumn" text="Numer" prefWidth="102"/>
+            <TableColumn fx:id="createdColumn" text="Utworzone" prefWidth="130"/>
             <TableColumn fx:id="customerColumn" text="Klient" prefWidth="150"/>
-            <TableColumn fx:id="phoneColumn" text="Telefon" prefWidth="110"/>
-            <TableColumn fx:id="deliveryColumn" text="Realizacja" prefWidth="105"/>
-            <TableColumn fx:id="statusColumn" text="Status" prefWidth="135"/>
-            <TableColumn fx:id="totalColumn" text="Kwota (zł)" prefWidth="80"/>
-            <TableColumn fx:id="reservedColumn" text="Rezerwacja do" prefWidth="115"/>
-            <TableColumn fx:id="createdByColumn" text="Utworzone przez" prefWidth="130"/>
+            <TableColumn fx:id="phoneColumn" text="Telefon" prefWidth="122"/>
+            <TableColumn fx:id="deliveryColumn" text="Realizacja" prefWidth="117"/>
+            <TableColumn fx:id="statusColumn" text="Status" prefWidth="166"/>
+            <TableColumn fx:id="totalColumn" styleClass="number" text="Kwota (zł)" prefWidth="88"/>
+            <TableColumn fx:id="reservedColumn" text="Rezerwacja do" prefWidth="130"/>
+            <TableColumn fx:id="createdByColumn" text="Utworzone przez" prefWidth="122"/>
         </columns>
     </TableView>
-    <Label fx:id="detailsLabel" wrapText="true"/>
+    <Label fx:id="detailsLabel" wrapText="true" styleClass="details"/>
     <TableView fx:id="itemsTable" prefHeight="150">
+        <placeholder>
+            <Label text="Wybierz zamówienie, aby zobaczyć jego pozycje."/>
+        </placeholder>
         <columns>
             <TableColumn fx:id="itemSkuColumn" text="SKU" prefWidth="80"/>
             <TableColumn fx:id="itemNameColumn" text="Produkt" prefWidth="260"/>
-            <TableColumn fx:id="itemQuantityColumn" text="Ilość" prefWidth="60"/>
-            <TableColumn fx:id="itemPriceColumn" text="Cena (zł)" prefWidth="90"/>
-            <TableColumn fx:id="itemValueColumn" text="Wartość (zł)" prefWidth="100"/>
+            <TableColumn fx:id="itemQuantityColumn" styleClass="number" text="Ilość" prefWidth="60"/>
+            <TableColumn fx:id="itemPriceColumn" styleClass="number" text="Cena (zł)" prefWidth="90"/>
+            <TableColumn fx:id="itemValueColumn" styleClass="number" text="Wartość (zł)" prefWidth="100"/>
         </columns>
     </TableView>
     <HBox fx:id="actionsBox" spacing="8">
-        <Button fx:id="payButton" text="Opłać" onAction="#onPay"/>
+        <Button fx:id="payButton" text="Opłać" onAction="#onPay" styleClass="primary"/>
         <Button fx:id="shipButton" text="Oznacz jako wysłane" onAction="#onShip"/>
         <Button fx:id="completeButton" text="Oznacz jako zrealizowane" onAction="#onComplete"/>
-        <Button fx:id="cancelButton" text="Anuluj zamówienie" onAction="#onCancel"/>
+        <Button fx:id="cancelButton" text="Anuluj zamówienie" onAction="#onCancel" styleClass="danger"/>
     </HBox>
-    <Label fx:id="statusLabel"/>
+    <Label fx:id="statusLabel" styleClass="status-message"/>
 </VBox>
