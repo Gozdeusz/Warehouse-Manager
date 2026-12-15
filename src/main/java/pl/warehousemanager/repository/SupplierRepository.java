@@ -8,7 +8,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,13 +16,16 @@ public class SupplierRepository {
     private static final String SELECT_SUPPLIER = "SELECT id, name, phone, email, address, active FROM suppliers";
 
     public List<Supplier> findAll(Connection connection) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(SELECT_SUPPLIER + " ORDER BY name");
-             ResultSet rows = statement.executeQuery()) {
-            List<Supplier> suppliers = new ArrayList<>();
-            while (rows.next()) {
-                suppliers.add(map(rows));
-            }
-            return suppliers;
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_SUPPLIER + " ORDER BY name")) {
+            return Jdbc.list(statement, SupplierRepository::map);
+        }
+    }
+
+    /** Suppliers who delivered at least once, inactive ones too, to filter the delivery list by (E-39). */
+    public List<Supplier> findWithDeliveries(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_SUPPLIER
+                + " WHERE EXISTS (SELECT 1 FROM deliveries d WHERE d.supplier_id = suppliers.id) ORDER BY name")) {
+            return Jdbc.list(statement, SupplierRepository::map);
         }
     }
 

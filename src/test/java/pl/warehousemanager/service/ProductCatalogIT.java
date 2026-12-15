@@ -23,6 +23,7 @@ import pl.warehousemanager.testsupport.TestDatabase;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -57,7 +58,7 @@ class ProductCatalogIT {
     @BeforeEach
     void loadDemoDataAsAdmin() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
         SessionContext session = new SessionContext();
         session.start(transactions.inTransaction(connection -> users.findCredentials(connection, "admin"))
                 .orElseThrow().user());
@@ -83,6 +84,23 @@ class ProductCatalogIT {
         assertEquals(Set.of("AU-001", "AU-002", "AU-003"), skus(new ProductFilter(null, audio, null)));
         assertEquals(Set.of("TV-001", "TV-002", "TV-003"), skus(new ProductFilter(null, null, visiona)));
         assertEquals(Set.of(), skus(new ProductFilter(null, audio, visiona)));
+    }
+
+    // E-36: the filter opened from the main panel's tile shows the products the tile counts
+    @Test
+    void belowMinStockFilterKeepsActiveProductsWithFewerUnitsThanTheirMinimum() {
+        List<Product> belowMinimum = productService.search(ProductFilter.ALL).stream()
+                .filter(product -> product.active() && product.physicalStock() < product.minStock())
+                .toList();
+        assertEquals(2, belowMinimum.size());
+        Set<String> expected = belowMinimum.stream().map(Product::sku).collect(Collectors.toSet());
+        assertEquals(expected, skus(new ProductFilter(null, null, null, true)));
+
+        Product deactivated = belowMinimum.get(0);
+        productService.setActive(deactivated.id(), false);
+
+        assertEquals(Set.of(belowMinimum.get(1).sku()), skus(new ProductFilter(null, null, null, true)));
+        assertEquals(Set.of(), skus(new ProductFilter(deactivated.sku(), null, null, true)));
     }
 
     @Test

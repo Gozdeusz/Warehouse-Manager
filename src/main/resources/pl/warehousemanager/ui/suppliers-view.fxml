@@ -24,7 +24,10 @@
     </TableView>
     <HBox spacing="8">
         <TextField fx:id="nameField" promptText="Nazwa" prefWidth="200"/>
-        <TextField fx:id="phoneField" promptText="Telefon" prefWidth="120"/>
+        <HBox styleClass="phone-field" minWidth="-Infinity">
+            <Label text="+48" styleClass="phone-prefix" maxHeight="Infinity" minWidth="-Infinity"/>
+            <TextField fx:id="phoneField" promptText="Telefon" prefWidth="120"/>
+        </HBox>
         <TextField fx:id="emailField" promptText="E-mail" prefWidth="180"/>
         <TextField fx:id="addressField" promptText="Adres" prefWidth="250"/>
     </HBox>

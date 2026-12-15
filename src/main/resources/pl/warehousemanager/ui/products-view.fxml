@@ -1,39 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox fx:id="root" spacing="8" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pl.warehousemanager.ui.ProductsController">
-    <HBox spacing="8" alignment="CENTER_LEFT">
+    <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
         <TextField fx:id="searchField" promptText="Nazwa lub SKU" onAction="#onSearch"/>
         <ComboBox fx:id="categoryFilter" promptText="Wszystkie kategorie"/>
         <ComboBox fx:id="manufacturerFilter" promptText="Wszyscy producenci"/>
+        <CheckBox fx:id="belowMinStockFilter" text="Tylko poniżej progu" onAction="#onSearch"/>
         <Button text="Szukaj" onAction="#onSearch"/>
         <Button text="Wyczyść filtry" onAction="#onClearFilters"/>
-    </HBox>
+    </FlowPane>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder>
             <Label text="Brak produktów spełniających kryteria."/>
         </placeholder>
         <columns>
-            <TableColumn fx:id="skuColumn" text="SKU" prefWidth="74"/>
-            <TableColumn fx:id="nameColumn" text="Nazwa" prefWidth="205"/>
-            <TableColumn fx:id="categoryColumn" text="Kategoria" prefWidth="96"/>
-            <TableColumn fx:id="manufacturerColumn" text="Producent" prefWidth="90"/>
-            <TableColumn fx:id="purchasePriceColumn" styleClass="number" text="Cena zakupu" prefWidth="100"/>
-            <TableColumn fx:id="salePriceColumn" styleClass="number" text="Cena sprzedaży" prefWidth="118"/>
-            <TableColumn fx:id="physicalColumn" styleClass="number" text="Stan fizyczny" prefWidth="104"/>
-            <TableColumn fx:id="reservedColumn" styleClass="number" text="Zarezerwowane" prefWidth="118"/>
-            <TableColumn fx:id="availableColumn" styleClass="number" text="Dostępne" prefWidth="84"/>
-            <TableColumn fx:id="minStockColumn" styleClass="number" text="Próg" prefWidth="54"/>
-            <TableColumn fx:id="activeColumn" text="Aktywny" prefWidth="76"/>
+            <TableColumn fx:id="skuColumn" text="SKU" prefWidth="70"/>
+            <TableColumn fx:id="nameColumn" text="Nazwa" prefWidth="206"/>
+            <TableColumn fx:id="categoryColumn" text="Kategoria" prefWidth="132"/>
+            <TableColumn fx:id="manufacturerColumn" text="Producent" prefWidth="103"/>
+            <TableColumn fx:id="purchasePriceColumn" styleClass="number" text="Cena zakupu" prefWidth="94"/>
+            <TableColumn fx:id="salePriceColumn" styleClass="number" text="Cena sprzedaży" prefWidth="111"/>
+            <TableColumn fx:id="physicalColumn" styleClass="number" text="Stan fizyczny" prefWidth="97"/>
+            <TableColumn fx:id="reservedColumn" styleClass="number" text="Zarezerwowane" prefWidth="112"/>
+            <TableColumn fx:id="availableColumn" styleClass="number" text="Dostępne" prefWidth="77"/>
+            <TableColumn fx:id="minStockColumn" styleClass="number" text="Próg" prefWidth="48"/>
+            <TableColumn fx:id="activeColumn" text="Aktywny" prefWidth="70"/>
         </columns>
     </TableView>
     <VBox fx:id="adminPane" spacing="8">

@@ -2,11 +2,14 @@ package pl.warehousemanager.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InOrder;
 import pl.warehousemanager.exception.AuthorizationException;
 import pl.warehousemanager.exception.InsufficientStockException;
 import pl.warehousemanager.exception.InvalidOrderStateException;
 import pl.warehousemanager.exception.ValidationException;
+import pl.warehousemanager.model.CustomerData;
 import pl.warehousemanager.model.DeliveryType;
 import pl.warehousemanager.model.MovementType;
 import pl.warehousemanager.model.NewOrder;
@@ -28,6 +31,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,6 +60,8 @@ class OrderServiceTest {
     private static final OrderItem MOUNT_ITEM = new OrderItem(3, "TV-003", "Uchwyt ścienny", 1, new BigDecimal("129.00"));
     private static final OrderItem HEADPHONES_ITEM =
             new OrderItem(7, "AU-002", "Słuchawki bezprzewodowe", 2, new BigDecimal("299.00"));
+    private static final CustomerData CUSTOMER =
+            new CustomerData(DeliveryType.PICKUP, "Jan", "Nowak", "+48 600 100 200", null);
 
     private final OrderRepository orders = mock(OrderRepository.class);
     private final ProductRepository products = mock(ProductRepository.class);
@@ -101,7 +107,7 @@ class OrderServiceTest {
 
         orderService.create(new NewOrder(DeliveryType.PICKUP, "Jan Nowak", "600100200", "ul. Lipowa 1", lines));
 
-        verify(orders).insert(any(), eq(new NewOrder(DeliveryType.PICKUP, "Jan Nowak", "600100200", null, lines)),
+        verify(orders).insert(any(), eq(new NewOrder(DeliveryType.PICKUP, "Jan Nowak", "+48 600 100 200", null, lines)),
                 eq(new BigDecimal("129.00")), eq(2L));
     }
 
@@ -156,10 +162,11 @@ class OrderServiceTest {
     void ordersAreForEveryLoggedInUserOnly() throws SQLException {
         session.start(ADMIN);
         orderService.find(null);
-        verify(orders).find(any(), isNull());
+        verify(orders).find(any(), isNull(), eq(Integer.MAX_VALUE));
 
         session.clear();
         assertThrows(AuthorizationException.class, () -> orderService.find(null));
+        assertThrows(AuthorizationException.class, () -> orderService.findNewest(null, 30));
         assertThrows(AuthorizationException.class, () -> orderService.create(new NewOrder(DeliveryType.PICKUP,
                 "Jan Nowak", "600100200", null, List.of(new OrderLine(3, 1)))));
         assertThrows(AuthorizationException.class, () -> orderService.pay(42));
@@ -171,11 +178,11 @@ class OrderServiceTest {
 
     @Test
     void listEndsOverdueReservationsFirst() throws SQLException {
-        orderService.find(OrderStatus.NEW);
+        orderService.findNewest(OrderStatus.NEW, 30);
 
         InOrder order = inOrder(orders);
         order.verify(orders).expireOverdue(any());
-        order.verify(orders).find(any(), eq(OrderStatus.NEW));
+        order.verify(orders).find(any(), eq(OrderStatus.NEW), eq(30));
     }
 
     @Test
@@ -327,10 +334,238 @@ class OrderServiceTest {
         assertEquals("ZAM/1234567", OrderService.orderNumber(1_234_567));
     }
 
+    // E-35: the order window adds units to an order awaiting payment, so they are reserved at once
+
+    @Test
+    void addedProductIsReservedAtItsCurrentPriceAfterLockingOrderThenProduct() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(products.lockForOrder(any(), eq(List.of(7L)))).thenReturn(List.of(HEADPHONES));
+
+        orderService.addItem(42, 7, 2);
+
+        InOrder calls = inOrder(orders, products);
+        calls.verify(orders).lockById(any(), eq(42L));
+        calls.verify(products).lockForOrder(any(), eq(List.of(7L)));
+        calls.verify(orders).reservedQuantities(any(), eq(List.of(7L)));
+        calls.verify(orders).insertItem(any(), eq(42L),
+                eq(new OrderItem(7, "AU-002", "Słuchawki bezprzewodowe", 2, new BigDecimal("299.00"))));
+        calls.verify(orders).updateTotal(any(), eq(42L));
+    }
+
+    @Test
+    void productAlreadyInTheOrderGetsMoreUnitsOnItsLine() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(products.lockForOrder(any(), eq(List.of(7L)))).thenReturn(List.of(HEADPHONES));
+        when(orders.changeItemQuantity(any(), eq(42L), eq(7L), eq(5))).thenReturn(true);
+
+        orderService.addItem(42, 7, 5); // 8 in stock, 3 reserved: exactly the available units
+
+        verify(orders, never()).insertItem(any(), anyLong(), any());
+        verify(orders).updateTotal(any(), eq(42L));
+    }
+
+    @Test
+    void addingMoreThanAvailableChangesNothing() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(products.lockForOrder(any(), eq(List.of(7L)))).thenReturn(List.of(HEADPHONES));
+
+        InsufficientStockException error =
+                assertThrows(InsufficientStockException.class, () -> orderService.addItem(42, 7, 6));
+
+        assertEquals("Za mało sztuk produktu Słuchawki bezprzewodowe (AU-002): dostępne 5, zamówiono 6.",
+                error.getMessage());
+        verify(orders, never()).changeItemQuantity(any(), anyLong(), anyLong(), anyInt());
+        verify(orders, never()).insertItem(any(), anyLong(), any());
+        verify(orders, never()).updateTotal(any(), anyLong());
+    }
+
+    @Test
+    void inactiveProductCannotBeAdded() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(products.lockForOrder(any(), eq(List.of(7L)))).thenReturn(List.of(
+                new LockedProduct(7, "AU-002", "Słuchawki bezprzewodowe", 8, new BigDecimal("299.00"), false)));
+
+        assertThrows(InsufficientStockException.class, () -> orderService.addItem(42, 7, 1));
+        verify(orders, never()).insertItem(any(), anyLong(), any());
+    }
+
+    @Test
+    void addedQuantityMustBePositive() {
+        assertThrows(ValidationException.class, () -> orderService.addItem(42, 7, 0));
+        verifyNoInteractions(orders, products);
+    }
+
+    @Test
+    void onlyTheAuthorChangesTheOrderInItsWindow() throws SQLException {
+        when(orders.lockById(any(), eq(42L))).thenReturn(Optional.of(
+                new LockedOrder(42, "ZAM/000042", DeliveryType.PICKUP, OrderStatus.NEW, true, ADMIN.id())));
+
+        assertThrows(AuthorizationException.class, () -> orderService.addItem(42, 7, 1));
+        assertThrows(AuthorizationException.class, () -> orderService.decreaseItem(42, 7));
+        assertThrows(AuthorizationException.class, () -> orderService.save(42, CUSTOMER));
+        assertThrows(AuthorizationException.class, () -> orderService.abandon(42));
+        assertNothingChangedInTheWindow();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = OrderStatus.class, names = {"PAID", "SHIPPED", "COMPLETED", "CANCELLED", "EXPIRED"})
+    void orderThatNoLongerAwaitsPaymentCannotBeChangedInItsWindow(OrderStatus status) throws SQLException {
+        givenOrder(status, DeliveryType.SHIPPING, false);
+
+        assertThrows(InvalidOrderStateException.class, () -> orderService.addItem(42, 7, 1));
+        assertThrows(InvalidOrderStateException.class, () -> orderService.decreaseItem(42, 7));
+        assertThrows(InvalidOrderStateException.class, () -> orderService.save(42, CUSTOMER));
+        assertThrows(InvalidOrderStateException.class, () -> orderService.abandon(42));
+        assertNothingChangedInTheWindow();
+    }
+
+    @Test
+    void orderWhoseReservationEndedCannotBeChangedInItsWindow() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, false);
+
+        InvalidOrderStateException error =
+                assertThrows(InvalidOrderStateException.class, () -> orderService.addItem(42, 7, 1));
+
+        assertEquals("Zamówienia ZAM/000042 nie można już zmieniać: ma status „Wygasłe”.", error.getMessage());
+        assertNothingChangedInTheWindow();
+    }
+
+    @Test
+    void firstUnitStartsTheOrderWithTheCustomersFullNameAndPhoneWithPrefix() throws SQLException {
+        when(products.lockForOrder(any(), eq(List.of(3L)))).thenReturn(List.of(MOUNT));
+
+        orderService.start(new CustomerData(DeliveryType.PICKUP, " Jan ", " Nowak ", "600100200", "ul. Lipowa 1"), 3, 2);
+
+        verify(orders).insert(any(), eq(new NewOrder(DeliveryType.PICKUP, "Jan Nowak", "+48 600 100 200", null,
+                List.of(new OrderLine(3, 2)))), eq(new BigDecimal("258.00")), eq(2L));
+    }
+
+    @Test
+    void firstAndLastNameAreRequiredSeparately() {
+        ValidationException noFirstName = assertThrows(ValidationException.class, () -> orderService.start(
+                new CustomerData(DeliveryType.PICKUP, " ", "Nowak", "600100200", null), 3, 1));
+        ValidationException noLastName = assertThrows(ValidationException.class, () -> orderService.start(
+                new CustomerData(DeliveryType.PICKUP, "Jan", "", "600100200", null), 3, 1));
+
+        assertEquals("Pole „Imię” jest wymagane.", noFirstName.getMessage());
+        assertEquals("Pole „Nazwisko” jest wymagane.", noLastName.getMessage());
+        verifyNoInteractions(orders, products);
+    }
+
+    @Test
+    void minusTakesOneUnitOffTheLine() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(orders.itemQuantity(any(), eq(42L), eq(7L))).thenReturn(3);
+        when(orders.changeItemQuantity(any(), eq(42L), eq(7L), eq(-1))).thenReturn(true);
+
+        orderService.decreaseItem(42, 7);
+
+        InOrder calls = inOrder(orders);
+        calls.verify(orders).lockById(any(), eq(42L));
+        calls.verify(orders).changeItemQuantity(any(), eq(42L), eq(7L), eq(-1));
+        calls.verify(orders).updateTotal(any(), eq(42L));
+        verify(orders, never()).deleteItem(any(), anyLong(), anyLong());
+        verifyNoInteractions(products);
+    }
+
+    @Test
+    void lineGoesWithItsLastUnit() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(orders.itemQuantity(any(), eq(42L), eq(7L))).thenReturn(1);
+        when(orders.countItems(any(), eq(42L))).thenReturn(2);
+        when(orders.deleteItem(any(), eq(42L), eq(7L))).thenReturn(true);
+
+        orderService.decreaseItem(42, 7);
+
+        verify(orders).deleteItem(any(), eq(42L), eq(7L));
+        verify(orders).updateTotal(any(), eq(42L));
+        verify(orders, never()).changeItemQuantity(any(), anyLong(), anyLong(), anyInt());
+    }
+
+    @Test
+    void lastUnitOfTheOrderStays() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(orders.itemQuantity(any(), eq(42L), eq(7L))).thenReturn(1);
+        when(orders.countItems(any(), eq(42L))).thenReturn(1);
+
+        ValidationException error = assertThrows(ValidationException.class, () -> orderService.decreaseItem(42, 7));
+
+        assertEquals("Zamówienie musi mieć co najmniej jedną pozycję. "
+                + "Aby z niego zrezygnować, użyj „Anuluj zamówienie”.", error.getMessage());
+        verify(orders, never()).deleteItem(any(), anyLong(), anyLong());
+        verify(orders, never()).updateTotal(any(), anyLong());
+    }
+
+    @Test
+    void minusOfALineThatIsGoneChangesNothing() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+
+        orderService.decreaseItem(42, 7);
+
+        verify(orders, never()).changeItemQuantity(any(), anyLong(), anyLong(), anyInt());
+        verify(orders, never()).deleteItem(any(), anyLong(), anyLong());
+        verify(orders, never()).updateTotal(any(), anyLong());
+    }
+
+    @Test
+    void savedCustomerDetailsAreCheckedBeforeTheTransaction() {
+        assertThrows(ValidationException.class, () -> orderService.save(42,
+                new CustomerData(DeliveryType.SHIPPING, "Jan", "Nowak", "600 100 200", " ")));
+        assertThrows(ValidationException.class, () -> orderService.save(42,
+                new CustomerData(DeliveryType.PICKUP, "Jan", "Nowak", "12-34", null)));
+        assertThrows(ValidationException.class, () -> orderService.save(42,
+                new CustomerData(DeliveryType.PICKUP, "Jan", " ", "600 100 200", null)));
+        verifyNoInteractions(orders, products);
+    }
+
+    @Test
+    void savingStoresTheCheckedCustomerDetails() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(products.lockActiveIds(any(), eq(List.of(3L, 7L)))).thenReturn(Set.of(3L, 7L));
+
+        orderService.save(42, new CustomerData(DeliveryType.PICKUP, "  Jan ", " Nowak", "600-100-200", "ul. Polna 1"));
+
+        verify(orders).updateCustomer(any(), eq(42L), eq(CUSTOMER));
+    }
+
+    @Test
+    void orderWithAProductDeactivatedMeanwhileCannotBeSaved() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+        when(products.lockActiveIds(any(), eq(List.of(3L, 7L)))).thenReturn(Set.of(3L));
+
+        InsufficientStockException error =
+                assertThrows(InsufficientStockException.class, () -> orderService.save(42, CUSTOMER));
+
+        assertEquals("Te produkty zostały dezaktywowane: Słuchawki bezprzewodowe (AU-002). "
+                + "Usuń je z zamówienia i zapisz je ponownie.", error.getMessage());
+        verify(orders, never()).updateCustomer(any(), anyLong(), any());
+    }
+
+    @Test
+    void abandonedOrderIsCancelledWithoutStockChanges() throws SQLException {
+        givenOrder(OrderStatus.NEW, DeliveryType.PICKUP, true);
+
+        orderService.abandon(42);
+
+        verify(orders).updateStatus(any(), eq(42L), eq(OrderStatus.CANCELLED));
+        verify(products, never()).increaseStock(any(), anyLong(), anyInt());
+        verifyNoInteractions(movements);
+    }
+
+    private void assertNothingChangedInTheWindow() throws SQLException {
+        verify(products, never()).lockForOrder(any(), any());
+        verify(orders, never()).insertItem(any(), anyLong(), any());
+        verify(orders, never()).changeItemQuantity(any(), anyLong(), anyLong(), anyInt());
+        verify(orders, never()).deleteItem(any(), anyLong(), anyLong());
+        verify(orders, never()).updateCustomer(any(), anyLong(), any());
+        verify(orders, never()).updateStatus(any(), anyLong(), any());
+    }
+
     private void givenOrder(OrderStatus status, DeliveryType deliveryType, boolean reservationValid)
             throws SQLException {
         when(orders.lockById(any(), eq(42L)))
-                .thenReturn(Optional.of(new LockedOrder(42, "ZAM/000042", deliveryType, status, reservationValid)));
+                .thenReturn(Optional.of(new LockedOrder(42, "ZAM/000042", deliveryType, status, reservationValid,
+                        EMPLOYEE.id())));
     }
 
     private void assertInvalid(NewOrder order) {

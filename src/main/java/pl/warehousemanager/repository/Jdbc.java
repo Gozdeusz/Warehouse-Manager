@@ -3,12 +3,29 @@ package pl.warehousemanager.repository;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 final class Jdbc {
 
+    @FunctionalInterface
+    interface RowMapper<T> {
+        T map(ResultSet row) throws SQLException;
+    }
+
     private Jdbc() {
+    }
+
+    /** Runs the query and maps each of its rows. */
+    static <T> List<T> list(PreparedStatement query, RowMapper<T> mapper) throws SQLException {
+        try (ResultSet rows = query.executeQuery()) {
+            List<T> mapped = new ArrayList<>();
+            while (rows.next()) {
+                mapped.add(mapper.map(rows));
+            }
+            return mapped;
+        }
     }
 
     static long generatedId(PreparedStatement statement) throws SQLException {

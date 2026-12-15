@@ -17,6 +17,9 @@ import java.sql.SQLException;
 /** Test database from application-test.properties. Refuses any database whose name does not end with _test. */
 public final class TestDatabase implements AutoCloseable {
 
+    /** The small data set the integration tests are written for, see InitialDataLoader. */
+    public static final String DATA_SCRIPT = "/db/seed/test_data.sql";
+
     private static final Path CONFIG_FILE = Path.of("application-test.properties");
 
     private final HikariDataSource dataSource;
@@ -30,12 +33,16 @@ public final class TestDatabase implements AutoCloseable {
                 .load();
     }
 
-    public static TestDatabase open() throws IOException, SQLException {
+    public static AppConfig config() throws IOException {
         if (!Files.exists(CONFIG_FILE)) {
             throw new IllegalStateException("Missing " + CONFIG_FILE.toAbsolutePath()
                     + " - copy application.example.properties and set the warehouse_manager_test database");
         }
-        HikariDataSource dataSource = DataSourceFactory.create(AppConfig.load(CONFIG_FILE));
+        return AppConfig.load(CONFIG_FILE);
+    }
+
+    public static TestDatabase open() throws IOException, SQLException {
+        HikariDataSource dataSource = DataSourceFactory.create(config());
         try {
             String database = currentDatabase(dataSource);
             if (database == null || !database.endsWith("_test")) {
@@ -49,9 +56,14 @@ public final class TestDatabase implements AutoCloseable {
         }
     }
 
+    /** Drops every object. */
+    public void clean() {
+        flyway.clean();
+    }
+
     /** Drops every object and migrates from scratch; returns the number of migrations run. */
     public int recreateSchema() {
-        flyway.clean();
+        clean();
         return migrate();
     }
 

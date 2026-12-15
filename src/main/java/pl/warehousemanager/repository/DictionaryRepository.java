@@ -8,7 +8,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,13 +16,8 @@ public class DictionaryRepository {
 
     public List<DictionaryItem> findAll(Connection connection, DictionaryType type) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT id, name, active FROM " + table(type) + " ORDER BY name");
-             ResultSet rows = statement.executeQuery()) {
-            List<DictionaryItem> items = new ArrayList<>();
-            while (rows.next()) {
-                items.add(map(rows));
-            }
-            return items;
+                "SELECT id, name, active FROM " + table(type) + " ORDER BY name")) {
+            return Jdbc.list(statement, DictionaryRepository::map);
         }
     }
 

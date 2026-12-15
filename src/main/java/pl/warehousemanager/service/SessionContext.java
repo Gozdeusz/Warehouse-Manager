@@ -4,23 +4,24 @@ import pl.warehousemanager.exception.AuthorizationException;
 import pl.warehousemanager.model.User;
 
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** The logged-in user. Only services change it; role checks for business operations happen here. */
 public class SessionContext {
 
-    private volatile User currentUser;
+    private final AtomicReference<User> currentUser = new AtomicReference<>();
 
     public Optional<User> currentUser() {
-        return Optional.ofNullable(currentUser);
+        return Optional.ofNullable(currentUser.get());
     }
 
     public boolean isAdmin() {
-        User user = currentUser;
+        User user = currentUser.get();
         return user != null && user.isAdmin();
     }
 
     public User requireUser() {
-        User user = currentUser;
+        User user = currentUser.get();
         if (user == null) {
             throw new AuthorizationException("Zaloguj się, aby wykonać tę operację.");
         }
@@ -36,18 +37,23 @@ public class SessionContext {
     }
 
     void start(User user) {
-        currentUser = user;
+        currentUser.set(user);
     }
 
     void clear() {
-        currentUser = null;
+        currentUser.set(null);
     }
 
-    /** Keeps the session in step when the logged-in user's own account was changed. */
+    /**
+     * Keeps the session in step when the logged-in user's own account was changed. Read and written as one operation,
+     * so that it cannot undo a logout at the same moment (E-43).
+     */
     void refresh(User changed) {
-        User user = currentUser;
-        if (user != null && user.id() == changed.id()) {
-            currentUser = changed.active() ? changed : null;
-        }
+        currentUser.updateAndGet(user -> {
+            if (user == null || user.id() != changed.id()) {
+                return user;
+            }
+            return changed.active() ? changed : null;
+        });
     }
 }

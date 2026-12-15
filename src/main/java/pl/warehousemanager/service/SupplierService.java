@@ -78,7 +78,7 @@ public class SupplierService {
 
     private static SupplierData validate(SupplierData data) {
         String name = Validation.required(data.name(), 150, "Nazwa");
-        String phone = Validation.optional(data.phone(), 30, "Telefon");
+        String phone = Phones.optional(data.phone());
         String email = Validation.optional(data.email(), 150, "E-mail");
         if (email != null && !EMAIL.matcher(email).matches()) {
             throw new ValidationException("Podaj poprawny adres e-mail, np. biuro@firma.pl.");

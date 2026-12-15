@@ -31,7 +31,7 @@ class SchemaMigrationIT {
     @BeforeAll
     void migrateEmptyTestDatabase() throws IOException, SQLException {
         database = TestDatabase.open();
-        assertEquals(1, database.recreateSchema());
+        assertEquals(2, database.recreateSchema()); // V1 schema, V2 orders to suppliers (E-40)
     }
 
     @AfterAll
@@ -76,6 +76,11 @@ class SchemaMigrationIT {
                 execute(connection, "INSERT INTO orders (id, order_number, delivery_type, customer_name, "
                         + "customer_phone, total_amount, created_by, reserved_until) "
                         + "VALUES (1, 'ORD-1', 'PICKUP', 'Customer', '500100200', 15.00, 1, NOW())");
+                execute(connection, "INSERT INTO suppliers (id, name) VALUES (1, 'Supplier')");
+                execute(connection, "INSERT INTO deliveries (id, delivery_number, supplier_id, created_by) "
+                        + "VALUES (1, 'PZ-1', 1, 1)");
+                execute(connection, "INSERT INTO delivery_items (delivery_id, product_id, ordered_quantity) "
+                        + "VALUES (1, 1, 5)");
 
                 assertRejected(DUPLICATE_ENTRY, connection, "INSERT INTO products "
                         + "(sku, name, category_id, manufacturer_id, purchase_price, sale_price) "
@@ -94,6 +99,12 @@ class SchemaMigrationIT {
                         + "VALUES ('ORD-2', 'SHIPPING', 'Customer', '500100200', 15.00, 1, NOW())");
                 assertRejected(NO_PARENT_ROW, connection, "INSERT INTO order_items "
                         + "(order_id, product_id, quantity, unit_price) VALUES (1, 999, 1, 15.00)");
+                assertRejected(CHECK_VIOLATED, connection, "UPDATE deliveries SET status = 'UNKNOWN' WHERE id = 1");
+                assertRejected(CHECK_VIOLATED, connection, "UPDATE deliveries SET status = 'RECEIVED' WHERE id = 1");
+                assertRejected(CHECK_VIOLATED, connection,
+                        "UPDATE delivery_items SET received_quantity = 6 WHERE delivery_id = 1");
+                assertRejected(CHECK_VIOLATED, connection,
+                        "UPDATE delivery_items SET received_quantity = -1 WHERE delivery_id = 1");
             } finally {
                 connection.rollback();
             }

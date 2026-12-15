@@ -68,7 +68,7 @@ class OrderIT {
     @BeforeEach
     void loadDemoDataAsEmployee() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
         SessionContext session = new SessionContext();
         session.start(transactions.inTransaction(connection -> users.findCredentials(connection, "jkowalski"))
                 .orElseThrow().user());
@@ -243,6 +243,16 @@ class OrderIT {
 
         assertEquals(OrderStatus.EXPIRED, order("ZAM/000008").status());
         assertEquals(0, product("TV-001").reservedQuantity());
+    }
+
+    /** An opened order list starts with the newest orders and gets the others a moment later (E-43). */
+    @Test
+    void newestOrdersAreBeginningOfList() {
+        List<Order> all = orderService.find(null);
+
+        assertEquals(all.subList(0, 3), orderService.findNewest(null, 3));
+        assertEquals(all, orderService.findNewest(null, 30));
+        assertEquals(List.of(order("ZAM/000002")), orderService.findNewest(OrderStatus.COMPLETED, 1));
     }
 
     private OrderLine line(String sku, int quantity) {

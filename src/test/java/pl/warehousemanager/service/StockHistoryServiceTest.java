@@ -39,17 +39,21 @@ class StockHistoryServiceTest {
     @Test
     void rejectsRangeEndingBeforeItStarts() {
         assertThrows(ValidationException.class,
-                () -> historyService.find(new MovementFilter(null, null, DAY, DAY.minusDays(1))));
+                () -> historyService.find(new MovementFilter(null, DAY, DAY.minusDays(1))));
+        assertThrows(ValidationException.class,
+                () -> historyService.findNewest(new MovementFilter(null, DAY, DAY.minusDays(1)), 30));
         verifyNoInteractions(movements);
     }
 
     @Test
     void passesOneDayRangeToRepository() throws SQLException {
-        MovementFilter filter = new MovementFilter(5L, MovementType.DELIVERY, DAY, DAY);
+        MovementFilter filter = new MovementFilter(MovementType.DELIVERY, DAY, DAY);
 
         historyService.find(filter);
+        historyService.findNewest(filter, 30);
 
-        verify(movements).find(any(), eq(filter));
+        verify(movements).find(any(), eq(filter), eq(Integer.MAX_VALUE));
+        verify(movements).find(any(), eq(filter), eq(30));
     }
 
     @Test

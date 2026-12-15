@@ -24,10 +24,17 @@ public final class InitialDataLoader {
 
     private final TransactionRunner transactions;
     private final UserRepository users;
+    private final String demoScript;
 
     public InitialDataLoader(TransactionRunner transactions, UserRepository users) {
+        this(transactions, users, DEMO_SCRIPT);
+    }
+
+    /** With other data in place of the demo data, e.g. the small set the integration tests are written for. */
+    public InitialDataLoader(TransactionRunner transactions, UserRepository users, String demoScript) {
         this.transactions = transactions;
         this.users = users;
+        this.demoScript = demoScript;
     }
 
     public boolean loadIfEmpty(boolean demo) {
@@ -37,7 +44,7 @@ public final class InitialDataLoader {
             }
             runScript(connection, MAIN_ADMIN_SCRIPT);
             if (demo) {
-                runScript(connection, DEMO_SCRIPT);
+                runScript(connection, demoScript);
             }
             return true;
         });

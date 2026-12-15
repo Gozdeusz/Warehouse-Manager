@@ -69,7 +69,7 @@ class OrderRollbackIT {
     @BeforeEach
     void loadDemoDataAsEmployee() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
         session = new SessionContext();
         session.start(transactions.inTransaction(connection -> users.findCredentials(connection, "jkowalski"))
                 .orElseThrow().user());

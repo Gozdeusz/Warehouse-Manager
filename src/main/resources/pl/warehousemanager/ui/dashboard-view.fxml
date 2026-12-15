@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="root" spacing="14" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pl.warehousemanager.ui.DashboardController">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label fx:id="updatedLabel" styleClass="muted"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Odśwież" onAction="#onRefresh"/>
+    </HBox>
+    <HBox styleClass="kpi-row">
+        <VBox styleClass="kpi-tile" prefWidth="100" HBox.hgrow="ALWAYS">
+            <Label text="Aktywne produkty" styleClass="kpi-caption" wrapText="true"/>
+            <Label fx:id="activeProductsLabel" text="–" styleClass="kpi-value"/>
+        </VBox>
+        <VBox fx:id="belowMinStockTile" styleClass="kpi-tile,kpi-link" prefWidth="100" HBox.hgrow="ALWAYS"
+              onMouseClicked="#onBelowMinStock">
+            <HBox spacing="8">
+                <Label text="Poniżej progu minimalnego" styleClass="kpi-caption" wrapText="true" maxWidth="Infinity"
+                       HBox.hgrow="ALWAYS"/>
+                <Label fx:id="belowMinStockArrow" styleClass="kpi-arrow" minWidth="-Infinity"/>
+            </HBox>
+            <Label fx:id="belowMinStockLabel" text="–" styleClass="kpi-value"/>
+        </VBox>
+        <VBox fx:id="awaitingPaymentTile" styleClass="kpi-tile,kpi-link" prefWidth="100" HBox.hgrow="ALWAYS"
+              onMouseClicked="#onAwaitingPayment">
+            <HBox spacing="8">
+                <Label text="Oczekujące na płatność" styleClass="kpi-caption" wrapText="true" maxWidth="Infinity"
+                       HBox.hgrow="ALWAYS"/>
+                <Label fx:id="awaitingPaymentArrow" styleClass="kpi-arrow" minWidth="-Infinity"/>
+            </HBox>
+            <Label fx:id="awaitingPaymentLabel" text="–" styleClass="kpi-value"/>
+        </VBox>
+        <VBox styleClass="kpi-tile,highlight" prefWidth="100" HBox.hgrow="ALWAYS">
+            <Label text="Przychód dziś" styleClass="kpi-caption" wrapText="true"/>
+            <Label fx:id="revenueTodayLabel" text="–" styleClass="kpi-value"/>
+        </VBox>
+    </HBox>
+    <HBox spacing="14">
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <Label text="Ostatnie zamówienia" styleClass="section-title"/>
+            <TableView fx:id="ordersTable" prefHeight="206">
+                <placeholder>
+                    <Label text="Brak zamówień."/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="orderNumberColumn" text="Numer" prefWidth="102"/>
+                    <TableColumn fx:id="customerColumn" text="Klient" prefWidth="170"/>
+                    <TableColumn fx:id="orderStatusColumn" text="Status" prefWidth="166"/>
+                    <TableColumn fx:id="totalColumn" styleClass="number" text="Kwota (zł)" prefWidth="90"/>
+                </columns>
+            </TableView>
+        </VBox>
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <Label text="Ostatnie ruchy magazynowe" styleClass="section-title"/>
+            <TableView fx:id="movementsTable" prefHeight="206">
+                <placeholder>
+                    <Label text="Brak ruchów magazynowych."/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="movementDateColumn" text="Data i czas" prefWidth="128"/>
+                    <TableColumn fx:id="movementProductColumn" text="Produkt" prefWidth="200"/>
+                    <TableColumn fx:id="movementTypeColumn" text="Typ ruchu" prefWidth="160"/>
+                    <TableColumn fx:id="movementDeltaColumn" styleClass="number" text="Zmiana" prefWidth="66"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </HBox>
+</VBox>

@@ -4,7 +4,7 @@ package pl.warehousemanager.exception;
 public class ConcurrentChangeException extends BusinessException {
 
     public ConcurrentChangeException(Throwable cause) {
-        super("Te same dane zmieniała w tej chwili inna osoba. Odśwież widok i spróbuj ponownie.");
+        super("Inna osoba w tej chwili zmieniała dane. Odśwież i spróbuj ponownie.");
         initCause(cause);
     }
 }

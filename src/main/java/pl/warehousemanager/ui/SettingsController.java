@@ -1,11 +1,17 @@
 package pl.warehousemanager.ui;
 
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.control.Tab;
 import pl.warehousemanager.model.DictionaryType;
 import pl.warehousemanager.service.DictionaryService;
 
-/** Administrator's settings (REQ 3.1): accounts and dictionaries, each on its own tab. */
+import java.util.function.Supplier;
+
+/**
+ * Administrator's settings (REQ 3.1): accounts and dictionaries, each on its own tab, loaded when it is opened for the
+ * first time (E-43).
+ */
 public class SettingsController {
 
     @FXML
@@ -28,10 +34,18 @@ public class SettingsController {
     @FXML
     private void initialize() {
         usersTab.setContent(navigator.load(View.USERS));
-        categoriesTab.setContent(navigator.load(View.DICTIONARY,
+        loadOnOpening(categoriesTab, () -> navigator.load(View.DICTIONARY,
                 new DictionaryController(dictionaryService, DictionaryType.CATEGORY)));
-        manufacturersTab.setContent(navigator.load(View.DICTIONARY,
+        loadOnOpening(manufacturersTab, () -> navigator.load(View.DICTIONARY,
                 new DictionaryController(dictionaryService, DictionaryType.MANUFACTURER)));
-        suppliersTab.setContent(navigator.load(View.SUPPLIERS));
+        loadOnOpening(suppliersTab, () -> navigator.load(View.SUPPLIERS));
+    }
+
+    private static void loadOnOpening(Tab tab, Supplier<Parent> view) {
+        tab.setOnSelectionChanged(event -> {
+            if (tab.isSelected() && tab.getContent() == null) {
+                tab.setContent(view.get());
+            }
+        });
     }
 }

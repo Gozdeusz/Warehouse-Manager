@@ -36,13 +36,10 @@ public class StockMovementRepository {
         }
     }
 
-    public List<StockMovement> find(Connection connection, MovementFilter filter) throws SQLException {
+    /** The newest movements matching the filter, at most {@code limit}. */
+    public List<StockMovement> find(Connection connection, MovementFilter filter, int limit) throws SQLException {
         List<String> conditions = new ArrayList<>();
         List<Object> params = new ArrayList<>();
-        if (filter.productId() != null) {
-            conditions.add("m.product_id = ?");
-            params.add(filter.productId());
-        }
         if (filter.type() != null) {
             conditions.add("m.movement_type = ?");
             params.add(filter.type().name());
@@ -56,16 +53,11 @@ public class StockMovementRepository {
             params.add(filter.to().plusDays(1).atStartOfDay());
         }
         String where = conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions) + "\n";
+        params.add(limit);
         try (PreparedStatement statement = connection.prepareStatement(
-                SELECT_MOVEMENT + where + "ORDER BY m.created_at DESC, m.id DESC")) {
+                SELECT_MOVEMENT + where + "ORDER BY m.created_at DESC, m.id DESC LIMIT ?")) {
             Jdbc.bind(statement, params);
-            try (ResultSet rows = statement.executeQuery()) {
-                List<StockMovement> movements = new ArrayList<>();
-                while (rows.next()) {
-                    movements.add(map(rows));
-                }
-                return movements;
-            }
+            return Jdbc.list(statement, StockMovementRepository::map);
         }
     }
 

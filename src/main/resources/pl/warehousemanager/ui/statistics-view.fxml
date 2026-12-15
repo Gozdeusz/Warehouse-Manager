@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.StackedBarChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<TabPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="pl.warehousemanager.ui.StatisticsController" tabClosingPolicy="UNAVAILABLE">
+    <Tab fx:id="stockTab" text="Stan magazynu">
+        <VBox fx:id="stockPane" spacing="10">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ComboBox fx:id="categoryBox" promptText="Wszystkie kategorie" prefWidth="220"/>
+                <Button text="Wyczyść filtr" onAction="#onClearCategory" minWidth="-Infinity"/>
+                <Label fx:id="stockInfoLabel" styleClass="muted"/>
+            </HBox>
+            <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                <ScrollPane fx:id="stockScroll" styleClass="chart-scroll" fitToWidth="true" fitToHeight="true"
+                            VBox.vgrow="ALWAYS">
+                    <StackPane>
+                        <StackedBarChart fx:id="stockChart" animated="false" legendSide="TOP"
+                                         horizontalGridLinesVisible="false">
+                            <xAxis>
+                                <NumberAxis fx:id="stockAxis" side="TOP" label="Sztuki" animated="false"
+                                            minorTickVisible="false"/>
+                            </xAxis>
+                            <yAxis>
+                                <CategoryAxis fx:id="productAxis" side="LEFT" animated="false" autoRanging="false"/>
+                            </yAxis>
+                        </StackedBarChart>
+                    </StackPane>
+                </ScrollPane>
+            </VBox>
+        </VBox>
+    </Tab>
+    <Tab fx:id="periodTab" text="Zamówienia i przychód">
+        <VBox fx:id="periodPane" spacing="10">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Od:" minWidth="-Infinity"/>
+                <DatePicker fx:id="fromPicker" prefWidth="140"/>
+                <Label text="Do:" minWidth="-Infinity"/>
+                <DatePicker fx:id="toPicker" prefWidth="140"/>
+                <Button text="Pokaż" onAction="#onShowPeriod" minWidth="-Infinity"/>
+            </HBox>
+            <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                <HBox spacing="10" alignment="BASELINE_LEFT">
+                    <Label text="Liczba zamówień" styleClass="section-title" minWidth="-Infinity"/>
+                    <Label fx:id="ordersInfoLabel" styleClass="muted"/>
+                </HBox>
+                <StackedBarChart fx:id="ordersChart" animated="false" legendSide="TOP"
+                                 verticalGridLinesVisible="false" VBox.vgrow="ALWAYS">
+                    <xAxis>
+                        <CategoryAxis fx:id="ordersDayAxis" side="BOTTOM" animated="false" autoRanging="false"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis fx:id="ordersAxis" side="LEFT" animated="false" minorTickVisible="false"/>
+                    </yAxis>
+                </StackedBarChart>
+            </VBox>
+            <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                <HBox spacing="10" alignment="BASELINE_LEFT">
+                    <Label text="Dzienny przychód (zamówienia zrealizowane, zł)" styleClass="section-title"
+                           minWidth="-Infinity"/>
+                    <Label fx:id="revenueInfoLabel" styleClass="muted"/>
+                </HBox>
+                <BarChart fx:id="revenueChart" animated="false" legendVisible="false" barGap="0"
+                          verticalGridLinesVisible="false" VBox.vgrow="ALWAYS">
+                    <xAxis>
+                        <CategoryAxis fx:id="revenueDayAxis" side="BOTTOM" animated="false" autoRanging="false"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis fx:id="revenueAxis" side="LEFT" animated="false" minorTickVisible="false"/>
+                    </yAxis>
+                </BarChart>
+            </VBox>
+        </VBox>
+    </Tab>
+</TabPane>

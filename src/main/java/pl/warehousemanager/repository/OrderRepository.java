@@ -1,5 +1,6 @@
 package pl.warehousemanager.repository;
 
+import pl.warehousemanager.model.CustomerData;
 import pl.warehousemanager.model.DeliveryType;
 import pl.warehousemanager.model.NewOrder;
 import pl.warehousemanager.model.Order;
@@ -13,7 +14,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -23,9 +23,9 @@ import java.util.UUID;
 
 public class OrderRepository {
 
-    /** Order row locked for a status change; the reservation is checked against the database clock. */
+    /** Order row locked for a change; the reservation is checked against the database clock. */
     public record LockedOrder(long id, String number, DeliveryType deliveryType, OrderStatus status,
-                              boolean reservationValid) {
+                              boolean reservationValid, long createdBy) {
     }
 
     private static final String SELECT_ORDER = """
@@ -75,21 +75,82 @@ public class OrderRepository {
         }
     }
 
-    /** Newest first; a null status means all orders. */
-    public List<Order> find(Connection connection, OrderStatus status) throws SQLException {
+    /** Adds (or with a negative change takes) units on the order's line; returns false when there is no such line. */
+    public boolean changeItemQuantity(Connection connection, long orderId, long productId, int change)
+            throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE order_items SET quantity = quantity + ? WHERE order_id = ? AND product_id = ?")) {
+            statement.setInt(1, change);
+            statement.setLong(2, orderId);
+            statement.setLong(3, productId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    /** Returns false when the order had no line of the product. */
+    public boolean deleteItem(Connection connection, long orderId, long productId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "DELETE FROM order_items WHERE order_id = ? AND product_id = ?")) {
+            statement.setLong(1, orderId);
+            statement.setLong(2, productId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    /** Units of the product on the order's line, 0 when there is no such line. */
+    public int itemQuantity(Connection connection, long orderId, long productId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT quantity FROM order_items WHERE order_id = ? AND product_id = ?")) {
+            statement.setLong(1, orderId);
+            statement.setLong(2, productId);
+            try (ResultSet row = statement.executeQuery()) {
+                return row.next() ? row.getInt(1) : 0;
+            }
+        }
+    }
+
+    public int countItems(Connection connection, long orderId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT COUNT(*) FROM order_items WHERE order_id = ?")) {
+            statement.setLong(1, orderId);
+            try (ResultSet row = statement.executeQuery()) {
+                row.next();
+                return row.getInt(1);
+            }
+        }
+    }
+
+    /** Sets the order's total to the value of its lines at their saved prices. */
+    public void updateTotal(Connection connection, long orderId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE orders SET total_amount = "
+                        + "(SELECT SUM(quantity * unit_price) FROM order_items WHERE order_id = ?) WHERE id = ?")) {
+            statement.setLong(1, orderId);
+            statement.setLong(2, orderId);
+            statement.executeUpdate();
+        }
+    }
+
+    public void updateCustomer(Connection connection, long orderId, CustomerData customer) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE orders SET delivery_type = ?, customer_name = ?, customer_phone = ?, shipping_address = ? "
+                        + "WHERE id = ?")) {
+            statement.setString(1, customer.deliveryType().name());
+            statement.setString(2, customer.fullName());
+            statement.setString(3, customer.phone());
+            statement.setString(4, customer.shippingAddress());
+            statement.setLong(5, orderId);
+            statement.executeUpdate();
+        }
+    }
+
+    /** The newest orders, at most {@code limit}; a null status means all orders. */
+    public List<Order> find(Connection connection, OrderStatus status, int limit) throws SQLException {
         String where = status == null ? "" : "WHERE o.status = ?\n";
         try (PreparedStatement statement = connection.prepareStatement(
-                SELECT_ORDER + where + "ORDER BY o.created_at DESC, o.id DESC")) {
-            if (status != null) {
-                statement.setString(1, status.name());
-            }
-            try (ResultSet rows = statement.executeQuery()) {
-                List<Order> orders = new ArrayList<>();
-                while (rows.next()) {
-                    orders.add(map(rows));
-                }
-                return orders;
-            }
+                SELECT_ORDER + where + "ORDER BY o.created_at DESC, o.id DESC LIMIT ?")) {
+            Jdbc.bind(statement, status == null ? List.of(limit) : List.of(status.name(), limit));
+            return Jdbc.list(statement, OrderRepository::map);
         }
     }
 
@@ -111,21 +172,15 @@ public class OrderRepository {
                 WHERE oi.order_id = ?
                 ORDER BY oi.product_id""")) {
             statement.setLong(1, orderId);
-            try (ResultSet rows = statement.executeQuery()) {
-                List<OrderItem> items = new ArrayList<>();
-                while (rows.next()) {
-                    items.add(new OrderItem(rows.getLong("product_id"), rows.getString("sku"), rows.getString("name"),
-                            rows.getInt("quantity"), rows.getBigDecimal("unit_price")));
-                }
-                return items;
-            }
+            return Jdbc.list(statement, row -> new OrderItem(row.getLong("product_id"), row.getString("sku"),
+                    row.getString("name"), row.getInt("quantity"), row.getBigDecimal("unit_price")));
         }
     }
 
     public Optional<LockedOrder> lockById(Connection connection, long id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT id, order_number, delivery_type, status, reserved_until > NOW() AS reservation_valid "
-                        + "FROM orders WHERE id = ? FOR UPDATE")) {
+                "SELECT id, order_number, delivery_type, status, reserved_until > NOW() AS reservation_valid, "
+                        + "created_by FROM orders WHERE id = ? FOR UPDATE")) {
             statement.setLong(1, id);
             try (ResultSet row = statement.executeQuery()) {
                 if (!row.next()) {
@@ -133,7 +188,8 @@ public class OrderRepository {
                 }
                 return Optional.of(new LockedOrder(row.getLong("id"), row.getString("order_number"),
                         DeliveryType.valueOf(row.getString("delivery_type")),
-                        OrderStatus.valueOf(row.getString("status")), row.getBoolean("reservation_valid")));
+                        OrderStatus.valueOf(row.getString("status")), row.getBoolean("reservation_valid"),
+                        row.getLong("created_by")));
             }
         }
     }
@@ -159,13 +215,10 @@ public class OrderRepository {
      * as in payment and cancellation. A single UPDATE through the status index deadlocked with them.
      */
     public int expireOverdue(Connection connection) throws SQLException {
-        List<Long> overdue = new ArrayList<>();
+        List<Long> overdue;
         try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT id FROM orders WHERE status = 'NEW' AND reserved_until <= NOW() ORDER BY id");
-             ResultSet rows = statement.executeQuery()) {
-            while (rows.next()) {
-                overdue.add(rows.getLong("id"));
-            }
+                "SELECT id FROM orders WHERE status = 'NEW' AND reserved_until <= NOW() ORDER BY id")) {
+            overdue = Jdbc.list(statement, row -> row.getLong("id"));
         }
         if (overdue.isEmpty()) {
             return 0;

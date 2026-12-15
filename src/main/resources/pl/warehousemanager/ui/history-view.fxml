@@ -6,19 +6,20 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox fx:id="root" spacing="8" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pl.warehousemanager.ui.StockHistoryController">
-    <HBox spacing="8" alignment="CENTER_LEFT">
-        <ComboBox fx:id="productFilter" promptText="Wszystkie produkty" prefWidth="280"/>
+    <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+        <TextField fx:id="searchField" promptText="Szukaj: nazwa lub SKU" prefWidth="250"/>
         <ComboBox fx:id="typeFilter" promptText="Wszystkie typy"/>
         <DatePicker fx:id="fromPicker" promptText="Od" prefWidth="130"/>
         <DatePicker fx:id="toPicker" promptText="Do" prefWidth="130"/>
         <Button text="Filtruj" onAction="#onFilter"/>
         <Button text="Wyczyść filtry" onAction="#onClearFilters"/>
-    </HBox>
+    </FlowPane>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder>
             <Label text="Brak ruchów spełniających kryteria."/>

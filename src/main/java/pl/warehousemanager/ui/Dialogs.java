@@ -37,6 +37,11 @@ public final class Dialogs {
                 : "Wystąpił nieoczekiwany błąd. Szczegóły są w logu.");
     }
 
+    /** Returns once the user has closed the message. */
+    public static void showErrorAndWait(String message) {
+        prepare(new Alert(Alert.AlertType.ERROR, message)).showAndWait();
+    }
+
     /** Asks before an action that cannot be undone; true only when the user chose "Tak". */
     public static boolean confirm(String message) {
         ButtonType yes = new ButtonType("Tak", ButtonBar.ButtonData.YES);

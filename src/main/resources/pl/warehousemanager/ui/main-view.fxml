@@ -22,6 +22,7 @@
             <Button fx:id="deliveriesButton" text="Dostawy" onAction="#onDeliveries" styleClass="nav-button" maxWidth="Infinity"/>
             <Button fx:id="ordersButton" text="Zamówienia" onAction="#onOrders" styleClass="nav-button" maxWidth="Infinity"/>
             <Button fx:id="historyButton" text="Historia magazynu" onAction="#onHistory" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="statisticsButton" text="Statystyki" onAction="#onStatistics" styleClass="nav-button" maxWidth="Infinity"/>
             <Button fx:id="settingsButton" text="Ustawienia" onAction="#onSettings" styleClass="nav-button" maxWidth="Infinity"/>
             <Region VBox.vgrow="ALWAYS"/>
             <Label fx:id="userLabel" styleClass="sidebar-user" wrapText="true"/>
@@ -29,11 +30,9 @@
         </VBox>
     </left>
     <center>
-        <VBox styleClass="content">
+        <VBox fx:id="content" styleClass="content">
             <Label fx:id="pageTitle" styleClass="page-title"/>
-            <StackPane fx:id="page" VBox.vgrow="ALWAYS">
-                <Label text="Tu pojawią się kafelki z najważniejszymi danymi i ostatnie operacje." styleClass="muted"/>
-            </StackPane>
+            <StackPane fx:id="page" VBox.vgrow="ALWAYS"/>
         </VBox>
     </center>
 </BorderPane>

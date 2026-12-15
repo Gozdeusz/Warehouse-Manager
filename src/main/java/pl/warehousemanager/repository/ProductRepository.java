@@ -57,16 +57,13 @@ public class ProductRepository {
             conditions.add("p.manufacturer_id = ?");
             params.add(filter.manufacturerId());
         }
+        if (filter.belowMinStock()) {
+            conditions.add("p.active = TRUE AND p.physical_stock < p.min_stock");
+        }
         String where = conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions) + "\n";
         try (PreparedStatement statement = connection.prepareStatement(SELECT_PRODUCT + where + "ORDER BY p.name")) {
             Jdbc.bind(statement, params);
-            try (ResultSet rows = statement.executeQuery()) {
-                List<Product> products = new ArrayList<>();
-                while (rows.next()) {
-                    products.add(map(rows));
-                }
-                return products;
-            }
+            return Jdbc.list(statement, ProductRepository::map);
         }
     }
 
@@ -144,14 +141,9 @@ public class ProductRepository {
                 "SELECT id, sku, name, physical_stock, sale_price, active FROM products WHERE id IN ("
                         + Jdbc.placeholders(ids.size()) + ") ORDER BY id FOR UPDATE")) {
             Jdbc.bind(statement, List.copyOf(ids));
-            try (ResultSet rows = statement.executeQuery()) {
-                List<LockedProduct> locked = new ArrayList<>();
-                while (rows.next()) {
-                    locked.add(new LockedProduct(rows.getLong("id"), rows.getString("sku"), rows.getString("name"),
-                            rows.getInt("physical_stock"), rows.getBigDecimal("sale_price"), rows.getBoolean("active")));
-                }
-                return locked;
-            }
+            return Jdbc.list(statement, row -> new LockedProduct(row.getLong("id"), row.getString("sku"),
+                    row.getString("name"), row.getInt("physical_stock"), row.getBigDecimal("sale_price"),
+                    row.getBoolean("active")));
         }
     }
 

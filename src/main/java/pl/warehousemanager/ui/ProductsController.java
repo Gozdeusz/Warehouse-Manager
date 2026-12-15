@@ -1,10 +1,13 @@
 package pl.warehousemanager.ui;
 
 import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -20,6 +23,7 @@ import pl.warehousemanager.service.DictionaryService;
 import pl.warehousemanager.service.ProductService;
 import pl.warehousemanager.service.SessionContext;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /** Catalog for everyone; the edit form is shown only to administrators (the service checks the role anyway). */
@@ -34,6 +38,8 @@ public class ProductsController {
     @FXML
     private ComboBox<DictionaryItem> manufacturerFilter;
     @FXML
+    private CheckBox belowMinStockFilter;
+    @FXML
     private TableView<Product> table;
     @FXML
     private TableColumn<Product, String> skuColumn;
@@ -44,17 +50,17 @@ public class ProductsController {
     @FXML
     private TableColumn<Product, String> manufacturerColumn;
     @FXML
-    private TableColumn<Product, String> purchasePriceColumn;
+    private TableColumn<Product, BigDecimal> purchasePriceColumn;
     @FXML
-    private TableColumn<Product, String> salePriceColumn;
+    private TableColumn<Product, BigDecimal> salePriceColumn;
     @FXML
-    private TableColumn<Product, String> physicalColumn;
+    private TableColumn<Product, Integer> physicalColumn;
     @FXML
-    private TableColumn<Product, String> reservedColumn;
+    private TableColumn<Product, Integer> reservedColumn;
     @FXML
-    private TableColumn<Product, String> availableColumn;
+    private TableColumn<Product, Integer> availableColumn;
     @FXML
-    private TableColumn<Product, String> minStockColumn;
+    private TableColumn<Product, Integer> minStockColumn;
     @FXML
     private TableColumn<Product, String> activeColumn;
     @FXML
@@ -83,6 +89,8 @@ public class ProductsController {
     private final ProductService productService;
     private final DictionaryService dictionaryService;
     private final SessionContext session;
+    private final ObservableList<Product> products = FXCollections.observableArrayList();
+    private boolean startBelowMinStock;
 
     public ProductsController(ProductService productService, DictionaryService dictionaryService,
                               SessionContext session) {
@@ -91,22 +99,31 @@ public class ProductsController {
         this.session = session;
     }
 
+    /** Opens the catalog with only the products below their minimum, as counted on the main panel. */
+    void showBelowMinStockOnly() {
+        startBelowMinStock = true;
+    }
+
     @FXML
     private void initialize() {
         Tables.column(skuColumn, Product::sku);
         Tables.column(nameColumn, Product::name);
         Tables.column(categoryColumn, Product::categoryName);
         Tables.column(manufacturerColumn, Product::manufacturerName);
-        Tables.column(purchasePriceColumn, product -> Labels.money(product.purchasePrice()));
-        Tables.column(salePriceColumn, product -> Labels.money(product.salePrice()));
-        Tables.column(physicalColumn, product -> String.valueOf(product.physicalStock()));
-        Tables.column(reservedColumn, product -> String.valueOf(product.reservedQuantity()));
-        Tables.column(availableColumn, product -> String.valueOf(product.availableQuantity()));
-        Tables.column(minStockColumn, product -> String.valueOf(product.minStock()));
+        Tables.number(purchasePriceColumn, Product::purchasePrice, Labels::money);
+        Tables.number(salePriceColumn, Product::salePrice, Labels::money);
+        Tables.number(physicalColumn, Product::physicalStock, String::valueOf);
+        Tables.number(reservedColumn, Product::reservedQuantity, String::valueOf);
+        Tables.number(availableColumn, Product::availableQuantity, String::valueOf);
+        Tables.number(minStockColumn, Product::minStock, String::valueOf);
         Tables.column(activeColumn, product -> Labels.yesNo(product.active()));
+        Tables.rows(table, products);
 
         StringConverter<DictionaryItem> names = Labels.converter(DictionaryItem::name);
-        List.of(categoryFilter, manufacturerFilter, categoryBox, manufacturerBox).forEach(box -> box.setConverter(names));
+        List.of(categoryBox, manufacturerBox).forEach(box -> box.setConverter(names));
+        Labels.filter(categoryFilter, DictionaryItem::name);
+        Labels.filter(manufacturerFilter, DictionaryItem::name);
+        belowMinStockFilter.setSelected(startBelowMinStock);
 
         boolean admin = session.isAdmin();
         adminPane.setVisible(admin);
@@ -130,6 +147,7 @@ public class ProductsController {
         searchField.clear();
         categoryFilter.setValue(null);
         manufacturerFilter.setValue(null);
+        belowMinStockFilter.setSelected(false);
         search();
     }
 
@@ -171,15 +189,15 @@ public class ProductsController {
 
     private void search() {
         ProductFilter filter = new ProductFilter(searchField.getText(), idOf(categoryFilter.getValue()),
-                idOf(manufacturerFilter.getValue()));
-        UiTasks.run(() -> productService.search(filter), products -> table.getItems().setAll(products), root);
+                idOf(manufacturerFilter.getValue()), belowMinStockFilter.isSelected());
+        UiTasks.run(() -> productService.search(filter), products::setAll, root);
     }
 
     private void loadDictionaries() {
         UiTasks.run(() -> List.of(dictionaryService.findAll(DictionaryType.CATEGORY),
                 dictionaryService.findAll(DictionaryType.MANUFACTURER)), lists -> {
-            categoryFilter.getItems().setAll(lists.get(0));
-            manufacturerFilter.getItems().setAll(lists.get(1));
+            Labels.filterItems(categoryFilter, lists.get(0));
+            Labels.filterItems(manufacturerFilter, lists.get(1));
             categoryBox.getItems().setAll(lists.get(0).stream().filter(DictionaryItem::active).toList());
             manufacturerBox.getItems().setAll(lists.get(1).stream().filter(DictionaryItem::active).toList());
         }, root);

@@ -92,6 +92,6 @@ public class DictionaryController {
     }
 
     private void refresh() {
-        UiTasks.run(() -> dictionaryService.findAll(type), items -> table.getItems().setAll(items), root);
+        UiTasks.run(() -> dictionaryService.findAll(type), items -> Tables.replaceRows(table, items), root);
     }
 }

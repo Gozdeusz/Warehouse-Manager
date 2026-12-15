@@ -1,25 +1,33 @@
 package pl.warehousemanager.ui;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import pl.warehousemanager.model.MovementFilter;
 import pl.warehousemanager.model.MovementType;
-import pl.warehousemanager.model.Product;
-import pl.warehousemanager.model.ProductFilter;
 import pl.warehousemanager.model.StockMovement;
-import pl.warehousemanager.service.ProductService;
 import pl.warehousemanager.service.StockHistoryService;
 
+import java.util.List;
+
+/**
+ * Stock movements, newest first (REQ 3.5). The type and the dates are applied with "Filtruj"; the product search narrows
+ * the loaded movements with every typed letter (E-41), like in the other lists. The newest movements are shown at once,
+ * the others a moment later (E-43).
+ */
 public class StockHistoryController {
 
     @FXML
     private Parent root;
     @FXML
-    private ComboBox<Product> productFilter;
+    private TextField searchField;
     @FXML
     private ComboBox<MovementType> typeFilter;
     @FXML
@@ -37,18 +45,18 @@ public class StockHistoryController {
     @FXML
     private TableColumn<StockMovement, String> typeColumn;
     @FXML
-    private TableColumn<StockMovement, String> deltaColumn;
+    private TableColumn<StockMovement, Integer> deltaColumn;
     @FXML
     private TableColumn<StockMovement, String> referenceColumn;
     @FXML
     private TableColumn<StockMovement, String> userColumn;
 
     private final StockHistoryService historyService;
-    private final ProductService productService;
+    private final ObservableList<StockMovement> movements = FXCollections.observableArrayList();
+    private final ListLoader loader = new ListLoader();
 
-    public StockHistoryController(StockHistoryService historyService, ProductService productService) {
+    public StockHistoryController(StockHistoryService historyService) {
         this.historyService = historyService;
-        this.productService = productService;
     }
 
     @FXML
@@ -57,15 +65,14 @@ public class StockHistoryController {
         Tables.column(skuColumn, StockMovement::sku);
         Tables.column(productColumn, StockMovement::productName);
         Tables.column(typeColumn, movement -> Labels.movementType(movement.type()));
-        Tables.column(deltaColumn, movement -> Labels.delta(movement.quantityDelta()));
+        Tables.number(deltaColumn, StockMovement::quantityDelta, Labels::delta);
         Tables.column(referenceColumn, StockMovement::referenceNumber);
         Tables.column(userColumn, StockMovement::userName);
-        productFilter.setConverter(Labels.converter(Labels::product));
-        typeFilter.setConverter(Labels.converter(Labels::movementType));
-        typeFilter.getItems().setAll(MovementType.values());
-
-        UiTasks.run(() -> productService.search(ProductFilter.ALL),
-                products -> productFilter.getItems().setAll(products), root);
+        FilteredList<StockMovement> shownMovements = new FilteredList<>(movements);
+        Tables.rows(table, shownMovements);
+        Tables.search(searchField, shownMovements, StockMovement::productName, StockMovement::sku);
+        Labels.filter(typeFilter, Labels::movementType);
+        Labels.filterItems(typeFilter, List.of(MovementType.values()));
         refresh();
     }
 
@@ -76,7 +83,7 @@ public class StockHistoryController {
 
     @FXML
     private void onClearFilters() {
-        productFilter.setValue(null);
+        searchField.clear();
         typeFilter.setValue(null);
         fromPicker.setValue(null);
         toPicker.setValue(null);
@@ -84,9 +91,11 @@ public class StockHistoryController {
     }
 
     private void refresh() {
-        Product product = productFilter.getValue();
-        MovementFilter filter = new MovementFilter(product == null ? null : product.id(), typeFilter.getValue(),
-                fromPicker.getValue(), toPicker.getValue());
-        UiTasks.run(() -> historyService.find(filter), movements -> table.getItems().setAll(movements), root);
+        MovementFilter filter = new MovementFilter(typeFilter.getValue(), fromPicker.getValue(), toPicker.getValue());
+        if (Tables.inLoadedOrder(table, searchField)) {
+            loader.loadInStages(limit -> historyService.findNewest(filter, limit), movements::setAll, root);
+        } else {
+            loader.load(() -> historyService.find(filter), movements::setAll, root);
+        }
     }
 }

@@ -10,6 +10,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import pl.warehousemanager.model.Supplier;
 import pl.warehousemanager.model.SupplierData;
+import pl.warehousemanager.service.Phones;
 import pl.warehousemanager.service.SupplierService;
 
 import java.util.List;
@@ -109,7 +110,7 @@ public class SuppliersController {
     }
 
     private void refresh() {
-        UiTasks.run(supplierService::findAll, suppliers -> table.getItems().setAll(suppliers), root);
+        UiTasks.run(supplierService::findAll, suppliers -> Tables.replaceRows(table, suppliers), root);
     }
 
     private void showInForm(Supplier supplier) {
@@ -117,7 +118,7 @@ public class SuppliersController {
             return;
         }
         nameField.setText(supplier.name());
-        phoneField.setText(Objects.toString(supplier.phone(), ""));
+        phoneField.setText(Phones.local(supplier.phone()));
         emailField.setText(Objects.toString(supplier.email(), ""));
         addressField.setText(Objects.toString(supplier.address(), ""));
         activeButton.setText(supplier.active() ? "Dezaktywuj" : "Aktywuj");

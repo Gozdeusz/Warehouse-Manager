@@ -1,8 +1,10 @@
 package pl.warehousemanager.service;
 
+import pl.warehousemanager.exception.AuthorizationException;
 import pl.warehousemanager.exception.InsufficientStockException;
 import pl.warehousemanager.exception.InvalidOrderStateException;
 import pl.warehousemanager.exception.ValidationException;
+import pl.warehousemanager.model.CustomerData;
 import pl.warehousemanager.model.DeliveryType;
 import pl.warehousemanager.model.MovementType;
 import pl.warehousemanager.model.NewOrder;
@@ -27,17 +29,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
  * Orders (REQ 3.4, TECHNICAL_DESIGN 3): a new order reserves units for 24 hours, payment takes them off the stock.
- * Repeating an operation on an order that already has its result changes nothing and is not an error (DoD 5).
+ * In the order window the first "+" creates the order and every next one adds units to it, so they are reserved at
+ * once. Repeating an operation on an order that already has its result changes nothing and is not an error (DoD 5).
  */
 public class OrderService {
-
-    private static final Pattern PHONE = Pattern.compile("[0-9+()\\- ]+");
-    private static final int MIN_PHONE_DIGITS = 9;
 
     private final TransactionRunner transactions;
     private final OrderRepository orders;
@@ -54,12 +53,17 @@ public class OrderService {
         this.session = session;
     }
 
-    /** Ends overdue reservations first, so the list shows current statuses. A null status means all orders. */
+    /** Newest first; a null status means all orders. */
     public List<Order> find(OrderStatus status) {
+        return findNewest(status, Integer.MAX_VALUE);
+    }
+
+    /** At most {@code limit} orders. Overdue reservations are ended first, so the statuses are current. */
+    public List<Order> findNewest(OrderStatus status, int limit) {
         session.requireUser();
         return transactions.inTransaction(connection -> {
             orders.expireOverdue(connection);
-            return orders.find(connection, status);
+            return orders.find(connection, status, limit);
         });
     }
 
@@ -89,9 +93,7 @@ public class OrderService {
                 }
                 int available = product.physicalStock() - reserved.getOrDefault(product.id(), 0);
                 if (line.quantity() > available) {
-                    throw new InsufficientStockException(String.format(
-                            "Za mało sztuk produktu %s (%s): dostępne %d, zamówiono %d.",
-                            product.name(), product.sku(), Math.max(available, 0), line.quantity()));
+                    throw notEnough(product, available, line.quantity());
                 }
                 items.add(new OrderItem(product.id(), product.sku(), product.name(), line.quantity(),
                         product.salePrice()));
@@ -102,6 +104,102 @@ public class OrderService {
                 orders.insertItem(connection, id, item);
             }
             return orders.findById(connection, id).orElseThrow();
+        });
+    }
+
+    /** First "+" of the order window: creates the order with the customer's details and its first product. */
+    public Order start(CustomerData customer, long productId, int quantity) {
+        session.requireUser();
+        CustomerData valid = validateCustomer(customer);
+        return create(new NewOrder(valid.deliveryType(), valid.fullName(), valid.phone(), valid.shippingAddress(),
+                List.of(new OrderLine(productId, quantity))));
+    }
+
+    /** Adds units of a product to an order of the current user that awaits payment; they are reserved at once. */
+    public Order addItem(long orderId, long productId, int quantity) {
+        User user = session.requireUser();
+        if (quantity <= 0) {
+            throw new ValidationException("Ilość musi być większa od zera.");
+        }
+        return transactions.inTransaction(connection -> {
+            lockEditable(connection, orderId, user);
+            // The product is locked after the order (TECHNICAL_DESIGN 4), so the reservations read next are current.
+            LockedProduct product = products.lockForOrder(connection, List.of(productId)).stream()
+                    .filter(LockedProduct::active)
+                    .findFirst()
+                    .orElseThrow(() -> new InsufficientStockException(
+                            "Produkt jest nieaktywny lub nie istnieje. Odśwież listę."));
+            int available = product.physicalStock()
+                    - orders.reservedQuantities(connection, List.of(productId)).getOrDefault(productId, 0);
+            if (quantity > available) {
+                throw notEnough(product, available, quantity);
+            }
+            if (!orders.changeItemQuantity(connection, orderId, productId, quantity)) {
+                orders.insertItem(connection, orderId,
+                        new OrderItem(product.id(), product.sku(), product.name(), quantity, product.salePrice()));
+            }
+            orders.updateTotal(connection, orderId);
+            return orders.findById(connection, orderId).orElseThrow();
+        });
+    }
+
+    /**
+     * Takes one unit of a product off such an order, so it becomes available again; the line goes with its last unit.
+     * The order's last unit stays: the order is given up with "Anuluj zamówienie".
+     */
+    public Order decreaseItem(long orderId, long productId) {
+        User user = session.requireUser();
+        return transactions.inTransaction(connection -> {
+            lockEditable(connection, orderId, user);
+            int quantity = orders.itemQuantity(connection, orderId, productId);
+            if (quantity == 1 && orders.countItems(connection, orderId) == 1) {
+                throw new ValidationException("Zamówienie musi mieć co najmniej jedną pozycję. "
+                        + "Aby z niego zrezygnować, użyj „Anuluj zamówienie”.");
+            }
+            boolean changed = quantity > 1
+                    ? orders.changeItemQuantity(connection, orderId, productId, -1)
+                    : quantity == 1 && orders.deleteItem(connection, orderId, productId);
+            if (changed) {
+                orders.updateTotal(connection, orderId);
+            }
+            return orders.findById(connection, orderId).orElseThrow();
+        });
+    }
+
+    /**
+     * Saves such an order when its window is closed with "Zapisz": the customer's details may have changed meanwhile.
+     * Its products must still be active, an administrator may have deactivated one after it was added.
+     */
+    public Order save(long orderId, CustomerData customer) {
+        User user = session.requireUser();
+        CustomerData valid = validateCustomer(customer);
+        return transactions.inTransaction(connection -> {
+            lockEditable(connection, orderId, user);
+            List<OrderItem> items = orders.findItems(connection, orderId);
+            Set<Long> active = products.lockActiveIds(connection, productIds(items));
+            List<String> inactive = items.stream()
+                    .filter(item -> !active.contains(item.productId()))
+                    .map(item -> item.productName() + " (" + item.sku() + ")")
+                    .toList();
+            if (!inactive.isEmpty()) {
+                throw new InsufficientStockException("Te produkty zostały dezaktywowane: " + String.join(", ", inactive)
+                        + ". Usuń je z zamówienia i zapisz je ponownie.");
+            }
+            orders.updateCustomer(connection, orderId, valid);
+            return orders.findById(connection, orderId).orElseThrow();
+        });
+    }
+
+    /**
+     * Gives up such an order when its window is closed without saving; its units become available again at once.
+     * Unlike {@link #cancel(long)} it never cancels an order that someone has paid meanwhile.
+     */
+    public void abandon(long orderId) {
+        User user = session.requireUser();
+        transactions.inTransaction(connection -> {
+            lockEditable(connection, orderId, user);
+            orders.updateStatus(connection, orderId, OrderStatus.CANCELLED);
+            return null;
         });
     }
 
@@ -190,6 +288,22 @@ public class OrderService {
         });
     }
 
+    /** Lines and details may be changed only by the author of the order, and only while it awaits payment. */
+    private LockedOrder lockEditable(Connection connection, long orderId, User user) throws SQLException {
+        LockedOrder order = lock(connection, orderId);
+        if (order.createdBy() != user.id()) {
+            throw new AuthorizationException(
+                    "Zamówienie " + order.number() + " może zmieniać tylko osoba, która je utworzyła.");
+        }
+        OrderStatus status = order.status() == OrderStatus.NEW && !order.reservationValid()
+                ? OrderStatus.EXPIRED : order.status();
+        if (status != OrderStatus.NEW) {
+            throw new InvalidOrderStateException("Zamówienia " + order.number() + " nie można już zmieniać: ma status „"
+                    + statusName(status) + "”.");
+        }
+        return order;
+    }
+
     private LockedOrder lock(Connection connection, long orderId) throws SQLException {
         return orders.lockById(connection, orderId)
                 .orElseThrow(() -> new ValidationException("Nie znaleziono zamówienia. Odśwież listę."));
@@ -220,23 +334,39 @@ public class OrderService {
         };
     }
 
+    private static InsufficientStockException notEnough(LockedProduct product, int available, int quantity) {
+        return new InsufficientStockException(String.format("Za mało sztuk produktu %s (%s): dostępne %d, zamówiono %d.",
+                product.name(), product.sku(), Math.max(available, 0), quantity));
+    }
+
     private static List<Long> productIds(List<OrderItem> items) {
         return items.stream().map(OrderItem::productId).toList();
     }
 
-    private static NewOrder validate(NewOrder order) {
-        if (order.deliveryType() == null) {
+    /** The first and the last name together fit the order's single name field of 150 characters. */
+    private static CustomerData validateCustomer(CustomerData customer) {
+        DeliveryType deliveryType = requireDeliveryType(customer.deliveryType());
+        return new CustomerData(deliveryType, Validation.required(customer.firstName(), 50, "Imię"),
+                Validation.required(customer.lastName(), 99, "Nazwisko"), Phones.required(customer.phone()),
+                shippingAddress(deliveryType, customer.shippingAddress()));
+    }
+
+    private static DeliveryType requireDeliveryType(DeliveryType deliveryType) {
+        if (deliveryType == null) {
             throw new ValidationException("Wybierz sposób realizacji.");
         }
+        return deliveryType;
+    }
+
+    private static String shippingAddress(DeliveryType deliveryType, String address) {
+        return deliveryType == DeliveryType.SHIPPING ? Validation.required(address, 255, "Adres dostawy") : null;
+    }
+
+    private static NewOrder validate(NewOrder order) {
+        DeliveryType deliveryType = requireDeliveryType(order.deliveryType());
         String name = Validation.required(order.customerName(), 150, "Imię i nazwisko");
-        String phone = Validation.required(order.customerPhone(), 30, "Telefon");
-        if (!PHONE.matcher(phone).matches() || phone.chars().filter(Character::isDigit).count() < MIN_PHONE_DIGITS) {
-            throw new ValidationException(
-                    "Podaj poprawny telefon: co najmniej 9 cyfr, dozwolone też spacje, „+”, „-” i nawiasy.");
-        }
-        String address = order.deliveryType() == DeliveryType.SHIPPING
-                ? Validation.required(order.shippingAddress(), 255, "Adres dostawy")
-                : null;
+        String phone = Phones.required(order.customerPhone());
+        String address = shippingAddress(deliveryType, order.shippingAddress());
         if (order.lines() == null || order.lines().isEmpty()) {
             throw new ValidationException("Dodaj co najmniej jedną pozycję zamówienia.");
         }
@@ -249,7 +379,7 @@ public class OrderService {
                 throw new ValidationException("Produkt może wystąpić tylko raz w jednym zamówieniu.");
             }
         }
-        return new NewOrder(order.deliveryType(), name, phone, address, List.copyOf(order.lines()));
+        return new NewOrder(deliveryType, name, phone, address, List.copyOf(order.lines()));
     }
 
     private enum Payment {

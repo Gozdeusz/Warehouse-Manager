@@ -57,7 +57,7 @@ class UserAccountsIT {
     @BeforeEach
     void loadDemoDataIntoEmptyDatabase() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
         session = new SessionContext();
         PasswordHasher passwordHasher = new PasswordHasher();
         authService = new AuthService(transactions, users, passwordHasher, session);
@@ -66,7 +66,7 @@ class UserAccountsIT {
 
     @Test
     void loadsMainAdminAndTwoDemoEmployeesOnlyIntoEmptyDatabase() {
-        assertFalse(new InitialDataLoader(transactions, users).loadIfEmpty(true));
+        assertFalse(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
 
         actAsMainAdmin();
         Map<String, Role> roles = userService.findAll().stream()

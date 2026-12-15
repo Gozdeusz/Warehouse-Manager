@@ -5,6 +5,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Screen;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 
@@ -50,6 +51,26 @@ public final class Navigator {
     /** Loads a view with a controller prepared by the caller, e.g. one view used with different settings. */
     public Parent load(View view, Object controller) {
         return load(view, type -> type.isInstance(controller) ? controller : controllers.create(type, this));
+    }
+
+    /** Creates a view's controller, e.g. to give it a starting setting before {@link #load(View, Object)}. */
+    public <T> T controller(Class<T> type) {
+        return type.cast(controllers.create(type, this));
+    }
+
+    /** Prepares a window over the main one, blocking it until closed, sized to fit the screen; the caller shows it. */
+    public Stage modalWindow(View view, Object controller, double width, double height) {
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        Scene scene = new Scene(load(view, controller), Math.min(width, screen.getWidth()),
+                Math.min(height, screen.getHeight() - TITLE_BAR));
+        scene.getStylesheets().add(Styles.STYLESHEET);
+        Stage window = new Stage();
+        window.initOwner(stage);
+        window.initModality(Modality.WINDOW_MODAL);
+        window.setScene(scene);
+        window.setTitle(APP_TITLE);
+        window.getIcons().setAll(Icons.appLogo());
+        return window;
     }
 
     private Parent load(View view, Callback<Class<?>, Object> controllerFactory) {

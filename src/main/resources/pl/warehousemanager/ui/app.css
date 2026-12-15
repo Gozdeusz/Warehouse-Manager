@@ -21,7 +21,7 @@
     -fx-control-inner-background-alt: -wm-surface;
     -fx-accent: -wm-accent;
     -fx-selection-bar-non-focused: -wm-accent-soft;
-    -fx-cell-hover-color: #F4F4EF;
+    -fx-cell-hover-color: #EDEDE7;
     -fx-focus-color: -wm-ink;
     -fx-faint-focus-color: transparent;
     -fx-table-cell-border-color: #EFEFEA;
@@ -306,6 +306,7 @@
 
 .table-view .column-header {
     -fx-background-color: transparent;
+    -fx-padding: 0;
 }
 
 .table-view .column-header > .label {
@@ -320,18 +321,62 @@
     -fx-alignment: center-right;
 }
 
+.table-view .column-header.center > .label {
+    -fx-alignment: center;
+}
+
+/* The arrow of a sorted column is drawn on the margin of the heading, so the text is not cut (E-42) */
+.table-view .column-header > GridPane {
+    -fx-padding: 0;
+    -fx-translate-x: -6;
+}
+
+.table-view .column-header.number > GridPane {
+    -fx-translate-x: -2.5;
+}
+
+.table-view .column-header .arrow {
+    -fx-pref-width: 1;
+    -fx-pref-height: 4;
+    -fx-padding: 0;
+    -fx-shape: "M 0 0 h 6 l -3 3.5 z";
+    -fx-scale-shape: false;
+}
+
 .table-row-cell {
     -fx-cell-size: 32;
 }
 
+/* The row under the pointer is highlighted; a selected row keeps its colour (E-40) */
+.table-row-cell:filled:hover {
+    -fx-background: -fx-cell-hover-color;
+}
+
+.table-row-cell:filled:selected:hover {
+    -fx-background: -fx-selection-bar-non-focused;
+}
+
+.table-view:focused > .virtual-flow > .clipped-container > .sheet > .table-row-cell:filled:selected:hover {
+    -fx-background: -fx-selection-bar;
+}
+
 .table-cell {
-    -fx-border-color: transparent;
+    -fx-border-width: 0;
     -fx-padding: 0 8;
     -fx-alignment: center-left;
 }
 
 .table-cell.number {
     -fx-alignment: center-right;
+}
+
+.table-cell.center {
+    -fx-alignment: center;
+}
+
+/* A received quantity smaller than the ordered one (E-40) */
+.table-cell:shortage {
+    -fx-text-fill: -wm-danger;
 }
 
 .table-view .placeholder .label {
@@ -345,7 +390,8 @@
     -fx-font-size: 12px;
 }
 
-.status-pill.status-new {
+.status-pill.status-new,
+.status-pill.status-ordered {
     -fx-background-color: #FBE3B4;
     -fx-text-fill: #6B4200;
 }
@@ -353,6 +399,12 @@
 .status-pill.status-paid {
     -fx-background-color: -wm-accent-soft;
     -fx-text-fill: #2F4000;
+}
+
+/* A received delivery (E-40): green, so that it stays visible on a selected (lime) row */
+.status-pill.status-received {
+    -fx-background-color: #D9EEDC;
+    -fx-text-fill: #1E5A2C;
 }
 
 .status-pill.status-shipped {
@@ -415,6 +467,237 @@
 
 .tab-pane > .tab-content-area {
     -fx-background-color: transparent;
+}
+
+/* Order window: sections folded with the arrow in their title (eased out, E-38), lists sharing their space by
+   dragging, a quantity field and buttons in the rows of its tables */
+
+.order-window,
+.delivery-window {
+    -fx-padding: 14 22 16 22;
+}
+
+.button.folding-title,
+.button.folding-title:hover,
+.button.folding-title:pressed {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 4 0;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 8;
+    -fx-font-size: 14px;
+}
+
+.folding-arrow {
+    -fx-shape: "M 0 0 h 7 l -3.5 4 z";
+    -fx-background-color: -wm-muted;
+    -fx-padding: 3.5 4.5;
+}
+
+.folding-content {
+    -fx-padding: 6 0 0 0;
+}
+
+.order-lists {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.order-lists > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-padding: 5 0;
+}
+
+.order-lists > .split-pane-divider > .vertical-grabber,
+.order-lists > .split-pane-divider > .horizontal-grabber {
+    -fx-background-color: -wm-line-strong;
+    -fx-background-radius: 2;
+    -fx-padding: 2 22;
+}
+
+.stepper-value {
+    -fx-alignment: center;
+    -fx-min-width: 30;
+}
+
+.text-field.cell-field {
+    -fx-padding: 2 8;
+}
+
+.button.cell-button {
+    -fx-padding: 2 12;
+}
+
+.table-row-cell:inactive .table-cell {
+    -fx-text-fill: -wm-danger;
+}
+
+/* Phone number: the fixed Polish prefix before the field */
+
+.phone-prefix {
+    -fx-background-color: #F4F4EF;
+    -fx-background-radius: 10 0 0 10;
+    -fx-border-color: -wm-line-strong;
+    -fx-border-width: 1 0 1 1;
+    -fx-border-radius: 10 0 0 10;
+    -fx-padding: 0 8 0 10;
+    -fx-text-fill: -wm-muted;
+}
+
+.phone-field > .text-field {
+    -fx-background-radius: 0 10 10 0;
+    -fx-border-radius: 0 10 10 0;
+}
+
+.phone-field:focus-within > .phone-prefix {
+    -fx-border-color: -wm-ink;
+}
+
+/* Main panel: key figures on tiles; statistics: charts on white cards */
+
+.kpi-row {
+    -fx-spacing: 14;
+}
+
+.kpi-tile,
+.card {
+    -fx-background-color: -wm-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -wm-line;
+    -fx-border-radius: 16;
+}
+
+.kpi-tile {
+    -fx-padding: 14 20 10 20;
+}
+
+.kpi-tile.highlight {
+    -fx-background-color: -wm-ink;
+    -fx-border-color: -wm-ink;
+}
+
+.kpi-caption {
+    -fx-font-family: "Manrope SemiBold";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -wm-muted;
+}
+
+.kpi-value {
+    -fx-font-family: "Barlow Condensed";
+    -fx-font-size: 40px;
+    -fx-text-fill: -wm-ink;
+}
+
+.kpi-value:warning {
+    -fx-text-fill: -wm-danger;
+}
+
+.kpi-tile.highlight .kpi-caption {
+    -fx-text-fill: #A3A3A3;
+}
+
+.kpi-tile.highlight .kpi-value {
+    -fx-text-fill: -wm-accent;
+}
+
+.kpi-tile.kpi-link {
+    -fx-cursor: hand;
+}
+
+.kpi-tile.kpi-link:hover {
+    -fx-border-color: -wm-ink;
+}
+
+.kpi-arrow {
+    -wm-icon-color: -wm-muted;
+}
+
+.kpi-tile.kpi-link:hover .kpi-arrow {
+    -wm-icon-color: -wm-ink;
+}
+
+.card {
+    -fx-padding: 10 16 6 16;
+    -fx-spacing: 4;
+}
+
+.chart-scroll,
+.chart-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.chart {
+    -fx-padding: 4 8 0 0;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-horizontal-grid-lines,
+.chart-vertical-grid-lines {
+    -fx-stroke: -wm-line;
+}
+
+.axis {
+    -fx-tick-label-font-family: "Manrope";
+    -fx-tick-label-font-size: 11px;
+    -fx-tick-label-fill: -wm-muted;
+}
+
+.axis-label {
+    -fx-text-fill: -wm-muted;
+}
+
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 6 0;
+}
+
+.chart-bar {
+    -fx-background-color: -fx-bar-fill;
+}
+
+.bar-legend-symbol {
+    -fx-background-radius: 3;
+    -fx-padding: 6;
+}
+
+.default-color0.chart-bar {
+    -fx-bar-fill: -wm-ink;
+}
+
+.default-color1.chart-bar {
+    -fx-bar-fill: -wm-accent;
+}
+
+/* Order list: the selected order on two cards, the customer and the items, in an area that scrolls (E-38) */
+
+.details-scroll,
+.details-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.card.details-card {
+    -fx-padding: 10 16 14 16;
+    -fx-spacing: 6;
+}
+
+.detail-row {
+    -fx-spacing: 10;
+}
+
+.detail-name {
+    -fx-text-fill: -wm-muted;
+    -fx-min-width: 70;
+    -fx-pref-width: 70;
+}
+
+.details-card .table-view {
+    -fx-padding: 0;
+    -fx-border-width: 0;
 }
 
 /* Scroll bars, tooltips and dialogs */

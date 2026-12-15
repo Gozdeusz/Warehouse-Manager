@@ -31,6 +31,7 @@ import pl.warehousemanager.repository.UserRepository;
 import pl.warehousemanager.testsupport.TestDatabase;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -90,7 +91,7 @@ class OrderConcurrencyIT {
     @BeforeEach
     void loadDemoDataForTwoEmployees() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
         SessionContext janSession = session("jkowalski");
         ProductRepository products = new ProductRepository();
         productService = new ProductService(transactions, products, new DictionaryRepository(), janSession);
@@ -122,6 +123,76 @@ class OrderConcurrencyIT {
         assertEquals(2, after.reservedQuantity());
         assertEquals(0, after.availableQuantity());
         assertEquals(10, count("SELECT COUNT(*) FROM orders"));
+    }
+
+    // E-35: two order windows add the last unit to their orders at once
+    @Test
+    void onlyOneOfTwoOrderWindowsGetsTheLastUnit() throws Exception {
+        Order janOrder = jan.create(pickup(line("AU-002", 1)));
+        Order annaOrder = anna.create(pickup(line("TV-003", 1)));
+        jan.create(pickup(line("MA-003", 1)));
+        Product vacuum = product("MA-003");
+        assertEquals(1, vacuum.availableQuantity());
+
+        List<Outcome> results = race(LOCK_PRODUCT, vacuum.id(), () -> jan.addItem(janOrder.id(), vacuum.id(), 1),
+                () -> anna.addItem(annaOrder.id(), vacuum.id(), 1));
+
+        assertEquals(1, results.stream().filter(Outcome::succeeded).count(), results.toString());
+        results.stream().filter(result -> !result.succeeded())
+                .forEach(result -> assertFailedWith(InsufficientStockException.class, result));
+        Product after = product("MA-003");
+        assertEquals(2, after.physicalStock());
+        assertEquals(2, after.reservedQuantity());
+        assertEquals(0, after.availableQuantity());
+    }
+
+    // E-35: the author adds a unit in the order window while another employee pays the order
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void addingToAnOrderWhileItIsPaidTakesOffTheStockWhatTheOrderHolds(boolean addingFirst) throws Exception {
+        Order order = jan.create(pickup(line("AU-002", 1)));
+        Product headphones = product("AU-002");
+        Callable<?> adding = () -> jan.addItem(order.id(), headphones.id(), 1);
+        Callable<?> payment = () -> anna.pay(order.id());
+
+        List<Outcome> results = race(LOCK_ORDER, order.id(), addingFirst ? adding : payment,
+                addingFirst ? payment : adding);
+
+        Outcome added = results.get(addingFirst ? 0 : 1);
+        assertEquals(true, value(results.get(addingFirst ? 1 : 0)));
+        if (!added.succeeded()) {
+            assertFailedWith(InvalidOrderStateException.class, added);
+        }
+        int units = added.succeeded() ? 2 : 1;
+        Order paid = order(order.number());
+        assertEquals(OrderStatus.PAID, paid.status());
+        assertEquals(headphones.salePrice().multiply(BigDecimal.valueOf(units)), paid.totalAmount());
+        Product after = product("AU-002");
+        assertEquals(headphones.physicalStock() - units, after.physicalStock());
+        assertEquals(headphones.reservedQuantity() - 1, after.reservedQuantity());
+    }
+
+    // E-37: the author takes a unit off in the order window while another employee pays the order
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void takingAUnitOffAnOrderWhileItIsPaidTakesOffTheStockWhatTheOrderHolds(boolean minusFirst) throws Exception {
+        Order order = jan.create(pickup(line("AU-002", 2)));
+        Product headphones = product("AU-002");
+        Callable<?> minus = () -> jan.decreaseItem(order.id(), headphones.id());
+        Callable<?> payment = () -> anna.pay(order.id());
+
+        List<Outcome> results = race(LOCK_ORDER, order.id(), minusFirst ? minus : payment, minusFirst ? payment : minus);
+
+        Outcome decreased = results.get(minusFirst ? 0 : 1);
+        assertEquals(true, value(results.get(minusFirst ? 1 : 0)));
+        if (!decreased.succeeded()) {
+            assertFailedWith(InvalidOrderStateException.class, decreased);
+        }
+        int units = decreased.succeeded() ? 1 : 2;
+        Order paid = order(order.number());
+        assertEquals(OrderStatus.PAID, paid.status());
+        assertEquals(headphones.salePrice().multiply(BigDecimal.valueOf(units)), paid.totalAmount());
+        assertEquals(headphones.physicalStock() - units, product("AU-002").physicalStock());
     }
 
     // CON-02 (E-26): a cancellation after the payment cancels the paid order, so it always ends cancelled

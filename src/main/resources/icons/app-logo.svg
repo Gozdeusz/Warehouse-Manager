@@ -1,18 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  
-  <rect x="2" y="2" width="60" height="60" rx="10" fill="#111312" stroke="#B4F028" stroke-width="2.5" />
-
-  
-  <path d="M14 14 V50 M50 14 V50 M12 33 H52 M12 49 H52" stroke="#F4F6F2" stroke-width="2.6" stroke-linecap="square" />
-
-  
-  <rect x="18" y="18" width="14" height="12" rx="1.5" fill="#B4F028" />
-  <path d="M23 18 V22 H27 V18" fill="#111312" />
-  
-  
-  <path d="M36 19 V29 M39 19 V29 M43 19 V29 M45 19 V29" stroke="#F4F6F2" stroke-width="1.8" stroke-linecap="square" opacity="0.7" />
-
-  
-  <rect x="18" y="37" width="16" height="9" rx="1.5" fill="#232825" stroke="#B4F6F2" stroke-width="1.8" />
-  <rect x="37" y="36" width="9" height="10" rx="1.5" fill="#B4F028" />
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 64 64"
+   width="64"
+   height="64"
+   version="1.1"
+   id="svg5"
+   sodipodi:docname="logo 2.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs5" />
+  <sodipodi:namedview
+     id="namedview5"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1">
+    <inkscape:page
+       x="0"
+       y="0"
+       width="64"
+       height="64"
+       id="page2"
+       margin="0"
+       bleed="0" />
+  </sodipodi:namedview>
+  <rect
+     x="2"
+     y="2"
+     width="60"
+     height="60"
+     rx="12"
+     fill="#111312"
+     stroke="#b4f028"
+     stroke-width="2.5"
+     id="rect1" />
+  <path
+     d="M 15,15 V 49 M 49,15 V 49 M 13,33 H 51 M 13,49 h 38"
+     stroke="#f4f6f2"
+     stroke-width="2.5"
+     stroke-linecap="square"
+     id="path1" />
+  <rect
+     x="20"
+     y="19"
+     width="9"
+     height="9"
+     rx="2"
+     fill="#b4f028"
+     id="rect2" />
+  <rect
+     x="35"
+     y="19"
+     width="9"
+     height="9"
+     rx="2"
+     fill="#b4f028"
+     id="rect3" />
+  <rect
+     x="20"
+     y="36"
+     width="9"
+     height="9"
+     rx="2"
+     fill="#b4f028"
+     id="rect4" />
+  <rect
+     x="35"
+     y="36"
+     width="9"
+     height="9"
+     rx="2"
+     fill="#b4f028"
+     id="rect5" />
 </svg>

@@ -123,7 +123,7 @@ public class UsersController {
     }
 
     private void refresh() {
-        UiTasks.run(userService::findAll, users -> table.getItems().setAll(users), root);
+        UiTasks.run(userService::findAll, users -> Tables.replaceRows(table, users), root);
     }
 
     private void updateActionLabels(User user) {
