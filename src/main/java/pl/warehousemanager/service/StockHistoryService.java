@@ -8,7 +8,7 @@ import pl.warehousemanager.repository.TransactionRunner;
 
 import java.util.List;
 
-/** Read-only stock history (REQ 3.5). */
+/** Read-only stock history. */
 public class StockHistoryService {
 
     private final TransactionRunner transactions;

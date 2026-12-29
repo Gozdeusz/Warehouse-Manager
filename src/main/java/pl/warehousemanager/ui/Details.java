@@ -6,7 +6,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 
-/** Cards under a list with the details of its selected row: of an order (E-38) and of a delivery (E-39). */
+/** Cards under a list with the details of its selected row: of an order and of a delivery. */
 final class Details {
 
     private static final double TABLE_HEADER_HEIGHT = 34;

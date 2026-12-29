@@ -32,8 +32,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Ordering goods from a supplier in a window of its own (E-39, E-40): the supplier is chosen first, then products are
- * added from a list with a search like in the order window (E-41), with the quantity and purchase price typed in their
+ * Ordering goods from a supplier in a window of its own: the supplier is chosen first, then products are
+ * added from a list with a search like in the order window, with the quantity and purchase price typed in their
  * rows. The items are saved together by the service as a delivery waiting for receipt. The stock does not change.
  */
 public class NewDeliveryController {
@@ -205,7 +205,7 @@ public class NewDeliveryController {
             return; // the order is being saved
         }
         if (linesTable.getItems().isEmpty()
-                || Dialogs.confirm("Zamknąć bez złożenia zamówienia? Wpisane pozycje nie zostaną zapisane.")) {
+                || Dialogs.confirm("Zamknąć bez złożenia zamówienia?")) {
             window.close();
         }
     }

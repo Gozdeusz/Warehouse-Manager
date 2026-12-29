@@ -21,8 +21,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Main panel (REQ 3.6): the key figures and the latest orders and stock movements. The tiles with an arrow open
- * the products below their minimum and the orders awaiting payment (E-36). The figures run up from zero (E-43).
+ * Main panel: the key figures and the latest orders and stock movements. The tiles with an arrow open
+ * the products below their minimum and the orders awaiting payment. The figures run up from zero.
  */
 public class DashboardController {
 

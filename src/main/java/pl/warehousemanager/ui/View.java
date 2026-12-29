@@ -1,5 +1,6 @@
 package pl.warehousemanager.ui;
 
+/** Views of the application: the FXML file and the Polish title of each. */
 public enum View {
     LOGIN("login-view.fxml", "Logowanie"),
     MAIN("main-view.fxml", "Panel główny"),
@@ -25,10 +26,12 @@ public enum View {
         this.title = title;
     }
 
+    /** Name of the FXML file, next to this class. */
     public String fxml() {
         return fxml;
     }
 
+    /** Title the main window shows above the view. */
     public String title() {
         return title;
     }

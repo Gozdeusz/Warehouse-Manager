@@ -41,17 +41,20 @@ class DictionaryServiceTest {
     void setUp() throws SQLException {
         dictionaryService = new DictionaryService(TestTransactions.withMockedConnection(), dictionaries, session);
         session.start(ADMIN);
-        when(dictionaries.findById(any(), eq(DictionaryType.CATEGORY), eq(4L))).thenReturn(Optional.of(LARGE_APPLIANCES));
+        when(dictionaries.findById(any(), eq(DictionaryType.CATEGORY), eq(4L)))
+                .thenReturn(Optional.of(LARGE_APPLIANCES));
     }
 
     @Test
     void employeeCanReadButNotChangeDictionaries() throws SQLException {
         session.start(EMPLOYEE);
-        when(dictionaries.findAll(any(), eq(DictionaryType.CATEGORY))).thenReturn(List.of(SMALL_APPLIANCES, LARGE_APPLIANCES));
+        when(dictionaries.findAll(any(), eq(DictionaryType.CATEGORY)))
+                .thenReturn(List.of(SMALL_APPLIANCES, LARGE_APPLIANCES));
 
         assertEquals(List.of(SMALL_APPLIANCES), dictionaryService.findActive(DictionaryType.CATEGORY));
         assertThrows(AuthorizationException.class, () -> dictionaryService.add(DictionaryType.CATEGORY, "Konsole"));
-        assertThrows(AuthorizationException.class, () -> dictionaryService.rename(DictionaryType.CATEGORY, 4, "Konsole"));
+        assertThrows(AuthorizationException.class,
+                () -> dictionaryService.rename(DictionaryType.CATEGORY, 4, "Konsole"));
         assertThrows(AuthorizationException.class, () -> dictionaryService.setActive(DictionaryType.CATEGORY, 4, true));
         verify(dictionaries, never()).insert(any(), any(), any());
         verify(dictionaries, never()).updateName(any(), any(), anyLong(), any());
@@ -62,7 +65,8 @@ class DictionaryServiceTest {
     void addTrimsNameAndCreatesActiveItem() throws SQLException {
         when(dictionaries.insert(any(), eq(DictionaryType.MANUFACTURER), eq("Audiora"))).thenReturn(5L);
 
-        assertEquals(new DictionaryItem(5, "Audiora", true), dictionaryService.add(DictionaryType.MANUFACTURER, " Audiora "));
+        assertEquals(new DictionaryItem(5, "Audiora", true),
+                dictionaryService.add(DictionaryType.MANUFACTURER, " Audiora "));
     }
 
     @Test
@@ -87,7 +91,8 @@ class DictionaryServiceTest {
 
     @Test
     void setActiveReactivatesItem() throws SQLException {
-        assertEquals(new DictionaryItem(4, "Duże AGD", true), dictionaryService.setActive(DictionaryType.CATEGORY, 4, true));
+        assertEquals(new DictionaryItem(4, "Duże AGD", true),
+                dictionaryService.setActive(DictionaryType.CATEGORY, 4, true));
         verify(dictionaries).updateActive(any(), eq(DictionaryType.CATEGORY), eq(4L), eq(true));
     }
 }

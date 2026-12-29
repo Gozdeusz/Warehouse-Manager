@@ -32,7 +32,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Orders (REQ 3.4, TECHNICAL_DESIGN 3): a new order reserves units for 24 hours, payment takes them off the stock.
+ * Orders: a new order reserves units for 24 hours, payment takes them off the stock.
  * In the order window the first "+" creates the order and every next one adds units to it, so they are reserved at
  * once. Repeating an operation on an order that already has its result changes nothing and is not an error (DoD 5).
  */
@@ -67,11 +67,13 @@ public class OrderService {
         });
     }
 
+    /** Items of the order. */
     public List<OrderItem> findItems(long orderId) {
         session.requireUser();
         return transactions.inTransaction(connection -> orders.findItems(connection, orderId));
     }
 
+    /** Saves a complete order at once and reserves its units for 24 hours; returns it with its number. */
     public Order create(NewOrder order) {
         User user = session.requireUser();
         NewOrder valid = validate(order);
@@ -123,7 +125,7 @@ public class OrderService {
         }
         return transactions.inTransaction(connection -> {
             lockEditable(connection, orderId, user);
-            // The product is locked after the order (TECHNICAL_DESIGN 4), so the reservations read next are current.
+            // The product is locked after the order, so the reservations read next are current.
             LockedProduct product = products.lockForOrder(connection, List.of(productId)).stream()
                     .filter(LockedProduct::active)
                     .findFirst()
@@ -232,8 +234,7 @@ public class OrderService {
         });
         if (payment == Payment.EXPIRED) {
             // Reported only now: the EXPIRED status above is already committed.
-            throw new InvalidOrderStateException(
-                    "Rezerwacja wygasła, zamówienie ma teraz status „Wygasłe”. Płatność odrzucona.");
+            throw new InvalidOrderStateException("Rezerwacja wygasła, nie można opłacić zamówienia.");
         }
         return payment == Payment.PAID;
     }
@@ -314,7 +315,8 @@ public class OrderService {
             return;
         }
         if (order.status() == OrderStatus.PAID && target == OrderStatus.SHIPPED) {
-            throw new InvalidOrderStateException("Zamówienia z odbiorem osobistym nie wysyła się — oznacz je jako zrealizowane.");
+            throw new InvalidOrderStateException(
+                    "Zamówienia z odbiorem osobistym nie wysyła się — oznacz je jako zrealizowane.");
         }
         if (order.status() == OrderStatus.PAID && target == OrderStatus.COMPLETED) {
             throw new InvalidOrderStateException("Zamówienie z wysyłką najpierw oznacz jako wysłane.");
@@ -335,7 +337,8 @@ public class OrderService {
     }
 
     private static InsufficientStockException notEnough(LockedProduct product, int available, int quantity) {
-        return new InsufficientStockException(String.format("Za mało sztuk produktu %s (%s): dostępne %d, zamówiono %d.",
+        return new InsufficientStockException(String.format(
+                "Za mało sztuk produktu %s (%s): dostępne %d, zamówiono %d.",
                 product.name(), product.sku(), Math.max(available, 0), quantity));
     }
 

@@ -89,14 +89,14 @@ public final class AppContext implements AutoCloseable {
                 controller(SuppliersController.class, navigator -> new SuppliersController(supplierService)));
     }
 
-    /** Creates the objects at once and prepares the database in the background, see {@link #database()} (E-43). */
+    /** Creates the objects at once and prepares the database in the background, see {@link #database()}. */
     public static AppContext start(AppConfig config) {
         HikariDataSource dataSource = DataSourceFactory.create(config);
         TransactionRunner transactions = new TransactionRunner(dataSource);
         UserRepository users = new UserRepository();
         CompletableFuture<Void> database = CompletableFuture.runAsync(() -> {
             DatabaseMigration.migrate(dataSource);
-            new InitialDataLoader(transactions, users).loadIfEmpty(config.demo());
+            new InitialDataLoader(transactions, users).loadIfEmpty(config.adminPassword(), config.demo());
             transactions.inTransaction(new OrderRepository()::expireOverdue);
         });
         return new AppContext(dataSource, transactions, users, database);

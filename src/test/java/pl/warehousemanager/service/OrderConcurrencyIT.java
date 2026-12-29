@@ -51,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Two employees changing the same data at once (TESTING 4, E-27). Each operation runs in its own thread with its
+ * Two employees changing the same data at once. Each operation runs in its own thread with its
  * own pool connection, as from a second application instance. Another connection holds the row lock until both
  * operations wait for it, so they really overlap; the result must be consistent whichever gets the lock first.
  */
@@ -91,7 +91,8 @@ class OrderConcurrencyIT {
     @BeforeEach
     void loadDemoDataForTwoEmployees() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
         SessionContext janSession = session("jkowalski");
         ProductRepository products = new ProductRepository();
         productService = new ProductService(transactions, products, new DictionaryRepository(), janSession);
@@ -100,7 +101,6 @@ class OrderConcurrencyIT {
         anna = new OrderService(transactions, new OrderRepository(), products, movements, session("anowak"));
     }
 
-    // CON-01
     @Test
     void onlyOneOfTwoSimultaneousOrdersGetsTheLastUnit() throws Exception {
         jan.create(pickup(line("MA-003", 1)));
@@ -108,7 +108,8 @@ class OrderConcurrencyIT {
         assertEquals(1, vacuum.availableQuantity());
         NewOrder lastUnit = pickup(line("MA-003", 1));
 
-        List<Outcome> results = race(LOCK_PRODUCT, vacuum.id(), () -> jan.create(lastUnit), () -> anna.create(lastUnit));
+        List<Outcome> results = race(LOCK_PRODUCT, vacuum.id(), () -> jan.create(lastUnit),
+                () -> anna.create(lastUnit));
 
         assertEquals(1, results.stream().filter(Outcome::succeeded).count(), results.toString());
         for (Outcome result : results) {
@@ -125,7 +126,7 @@ class OrderConcurrencyIT {
         assertEquals(10, count("SELECT COUNT(*) FROM orders"));
     }
 
-    // E-35: two order windows add the last unit to their orders at once
+    // Two order windows add the last unit to their orders at once
     @Test
     void onlyOneOfTwoOrderWindowsGetsTheLastUnit() throws Exception {
         Order janOrder = jan.create(pickup(line("AU-002", 1)));
@@ -146,7 +147,7 @@ class OrderConcurrencyIT {
         assertEquals(0, after.availableQuantity());
     }
 
-    // E-35: the author adds a unit in the order window while another employee pays the order
+    // The author adds a unit in the order window while another employee pays the order
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void addingToAnOrderWhileItIsPaidTakesOffTheStockWhatTheOrderHolds(boolean addingFirst) throws Exception {
@@ -172,7 +173,7 @@ class OrderConcurrencyIT {
         assertEquals(headphones.reservedQuantity() - 1, after.reservedQuantity());
     }
 
-    // E-37: the author takes a unit off in the order window while another employee pays the order
+    // The author takes a unit off in the order window while another employee pays the order
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void takingAUnitOffAnOrderWhileItIsPaidTakesOffTheStockWhatTheOrderHolds(boolean minusFirst) throws Exception {
@@ -181,7 +182,8 @@ class OrderConcurrencyIT {
         Callable<?> minus = () -> jan.decreaseItem(order.id(), headphones.id());
         Callable<?> payment = () -> anna.pay(order.id());
 
-        List<Outcome> results = race(LOCK_ORDER, order.id(), minusFirst ? minus : payment, minusFirst ? payment : minus);
+        List<Outcome> results = race(LOCK_ORDER, order.id(), minusFirst ? minus : payment,
+                minusFirst ? payment : minus);
 
         Outcome decreased = results.get(minusFirst ? 0 : 1);
         assertEquals(true, value(results.get(minusFirst ? 1 : 0)));
@@ -195,7 +197,7 @@ class OrderConcurrencyIT {
         assertEquals(headphones.physicalStock() - units, product("AU-002").physicalStock());
     }
 
-    // CON-02 (E-26): a cancellation after the payment cancels the paid order, so it always ends cancelled
+    // A cancellation after the payment cancels the paid order, so it always ends cancelled
     @ParameterizedTest(name = "payment asks first: {0}")
     @ValueSource(booleans = {true, false})
     void paymentAndCancellationAtOnceEndCancelledWithStockUnchanged(boolean paymentFirst) throws Exception {
@@ -226,7 +228,6 @@ class OrderConcurrencyIT {
         assertEquals(0, recorded.stream().mapToInt(StockMovement::quantityDelta).sum());
     }
 
-    // CON-03
     @Test
     void twoSimultaneousPaymentsTakeUnitsOffStockOnce() throws Exception {
         Order order = jan.create(pickup(line("MA-001", 3)));
@@ -242,7 +243,7 @@ class OrderConcurrencyIT {
         assertEquals(-3, recorded.getFirst().quantityDelta());
     }
 
-    // CON-04 (E-24): the payment asks for the order row first, the order that deadlocked before the fix
+    // The payment asks for the order row first, the order that deadlocked before the fix
     @Test
     void paymentWhileReservationsExpireIsRejectedWithoutDeadlock() throws Exception {
         Order order = order("ZAM/000008");
@@ -263,7 +264,6 @@ class OrderConcurrencyIT {
         assertEquals(List.of(), movementsOf(order.number()));
     }
 
-    // CON-05
     @Test
     void twoSimultaneousCancellationsReturnUnitsOnce() throws Exception {
         Order paid = order("ZAM/000006");
@@ -277,7 +277,6 @@ class OrderConcurrencyIT {
         assertEquals(1, returnMovements(paid.number()));
     }
 
-    // CON-05
     @ParameterizedTest(name = "cancellation asks first: {0}")
     @ValueSource(booleans = {true, false})
     void cancellationAndShippingAtOnceLeaveOneConsistentResult(boolean cancellationFirst) throws Exception {
@@ -307,7 +306,6 @@ class OrderConcurrencyIT {
         }
     }
 
-    // E-25
     @Test
     void lockConflictEndsWithReadableMessageAndSavesNothing() throws Exception {
         long tv = product("TV-001").id();

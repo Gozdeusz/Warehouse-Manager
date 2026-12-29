@@ -11,17 +11,19 @@ import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
 
+/** JDBC access to suppliers. */
 public class SupplierRepository {
 
     private static final String SELECT_SUPPLIER = "SELECT id, name, phone, email, address, active FROM suppliers";
 
+    /** All suppliers, inactive ones too, by name. */
     public List<Supplier> findAll(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_SUPPLIER + " ORDER BY name")) {
             return Jdbc.list(statement, SupplierRepository::map);
         }
     }
 
-    /** Suppliers who delivered at least once, inactive ones too, to filter the delivery list by (E-39). */
+    /** Suppliers who delivered at least once, inactive ones too, to filter the delivery list by. */
     public List<Supplier> findWithDeliveries(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_SUPPLIER
                 + " WHERE EXISTS (SELECT 1 FROM deliveries d WHERE d.supplier_id = suppliers.id) ORDER BY name")) {
@@ -29,6 +31,7 @@ public class SupplierRepository {
         }
     }
 
+    /** The supplier with the id, if it exists. */
     public Optional<Supplier> findById(Connection connection, long id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_SUPPLIER + " WHERE id = ?")) {
             statement.setLong(1, id);
@@ -50,6 +53,7 @@ public class SupplierRepository {
         }
     }
 
+    /** Adds an active supplier and returns its id. */
     public long insert(Connection connection, SupplierData data) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "INSERT INTO suppliers (name, phone, email, address) VALUES (?, ?, ?, ?)",
@@ -60,6 +64,7 @@ public class SupplierRepository {
         }
     }
 
+    /** Saves the supplier's details. */
     public void update(Connection connection, long id, SupplierData data) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE suppliers SET name = ?, phone = ?, email = ?, address = ? WHERE id = ?")) {
@@ -69,6 +74,7 @@ public class SupplierRepository {
         }
     }
 
+    /** Activates or deactivates the supplier. */
     public void updateActive(Connection connection, long id, boolean active) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE suppliers SET active = ? WHERE id = ?")) {

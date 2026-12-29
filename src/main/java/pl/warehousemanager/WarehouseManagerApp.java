@@ -13,6 +13,10 @@ import pl.warehousemanager.ui.Styles;
 
 import java.nio.file.Path;
 
+/**
+ * The JavaFX application: reads {@code application.properties}, starts the {@link AppContext} and shows the login
+ * screen. A failed start ends with a message pointing to the log.
+ */
 public class WarehouseManagerApp extends Application {
 
     private static final Logger log = LoggerFactory.getLogger(WarehouseManagerApp.class);
@@ -47,11 +51,11 @@ public class WarehouseManagerApp extends Application {
         }, Platform::runLater);
     }
 
-    /** The database may fail with the login window already open, which does not wait for it (E-43). */
+    /** The database may fail with the login window already open, which does not wait for it. */
     private static void exitAfter(Throwable error) {
         log.error("Application startup failed", error);
         Dialogs.showErrorAndWait("Nie udało się uruchomić aplikacji. "
-                + "Sprawdź plik application.properties i połączenie z bazą danych. Szczegóły są w logu.");
+                + "Sprawdź plik application.properties i połączenie z bazą danych. Szczegóły: logs/stash.log.");
         Platform.exit();
     }
 

@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import pl.warehousemanager.exception.BusinessException;
 import pl.warehousemanager.exception.DataAccessException;
 
+/** Message and question windows in the application's style. */
 public final class Dialogs {
 
     private static final Logger log = LoggerFactory.getLogger(Dialogs.class);
@@ -17,10 +18,12 @@ public final class Dialogs {
     private Dialogs() {
     }
 
+    /** Shows a piece of information. */
     public static void showInfo(String message) {
         show(Alert.AlertType.INFORMATION, message);
     }
 
+    /** Shows a warning, e.g. the message of a business error. */
     public static void showWarning(String message) {
         show(Alert.AlertType.WARNING, message);
     }

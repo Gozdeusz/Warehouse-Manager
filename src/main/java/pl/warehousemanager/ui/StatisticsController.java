@@ -35,9 +35,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Statistics (REQ 3.6): stock by product, and orders and revenue per day in a chosen period. The bars grow from zero,
- * eased out, whenever a chart gets new data or its tab is opened (E-38). What is not on the screen yet waits: further
- * products are drawn as the chart is scrolled, and the period is loaded once its tab is opened (E-43).
+ * Statistics: stock by product, and orders and revenue per day in a chosen period. The bars grow from zero,
+ * eased out, whenever a chart gets new data or its tab is opened. What is not on the screen yet waits: further
+ * products are drawn as the chart is scrolled, and the period is loaded once its tab is opened.
  */
 public class StatisticsController {
 

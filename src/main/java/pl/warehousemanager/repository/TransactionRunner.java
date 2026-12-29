@@ -23,10 +23,16 @@ public final class TransactionRunner {
 
     private final DataSource dataSource;
 
+    /** Runner taking its connections from the pool. */
     public TransactionRunner(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
+    /**
+     * Runs the work in one transaction: commits it, or rolls it back after any exception. A deadlock or lock wait
+     * timeout becomes a {@link pl.warehousemanager.exception.ConcurrentChangeException}, another database error a
+     * {@link pl.warehousemanager.exception.DataAccessException}.
+     */
     public <T> T inTransaction(SqlWork<T> work) {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);

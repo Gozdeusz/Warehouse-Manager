@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+/** Table helpers shared by the views: sorting, number columns, fields and buttons in rows and status labels. */
 final class Tables {
 
     private Tables() {
@@ -33,7 +34,7 @@ final class Tables {
         column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(value.apply(cell.getValue())));
     }
 
-    /** Shows a number of each row as the given text, sorted by the number: 119,00 before 1099,00 (E-42). */
+    /** Shows a number of each row as the given text, sorted by the number: 119,00 before 1099,00. */
     static <T, N extends Number> void number(TableColumn<T, N> column, Function<T, N> value, Function<N, String> text) {
         column.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(value.apply(cell.getValue())));
         column.setCellFactory(c -> new TableCell<>() {
@@ -46,7 +47,7 @@ final class Tables {
     }
 
     /**
-     * Shows the list in the table and sorts it after a click on a column heading (E-42). The order is kept when the
+     * Shows the list in the table and sorts it after a click on a column heading. The order is kept when the
      * list is loaded again or filtered; the third click brings back the order of the list.
      */
     static <T> void rows(TableView<T> table, ObservableList<T> list) {
@@ -121,7 +122,7 @@ final class Tables {
         statusPill(column, status, Labels::orderStatus);
     }
 
-    /** Shows the delivery status as a coloured label (style classes status-ordered, status-received; E-40). */
+    /** Shows the delivery status as a coloured label (style classes status-ordered, status-received). */
     static <T> void deliveryStatus(TableColumn<T, DeliveryStatus> column, Function<T, DeliveryStatus> status) {
         statusPill(column, status, Labels::deliveryStatus);
     }

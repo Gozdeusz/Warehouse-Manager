@@ -23,6 +23,7 @@ public final class UiTasks {
     private UiTasks() {
     }
 
+    /** Runs the work in the background; an error is shown in a dialog. */
     public static <T> void run(Callable<T> work, Consumer<T> onSuccess, Node... busyControls) {
         run(work, onSuccess, Dialogs::showError, busyControls);
     }

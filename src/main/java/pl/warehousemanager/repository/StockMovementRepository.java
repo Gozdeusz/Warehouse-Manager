@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** JDBC access to the stock history; movements are only added, never changed. */
 public class StockMovementRepository {
 
     private static final String SELECT_MOVEMENT = """
@@ -22,6 +23,7 @@ public class StockMovementRepository {
             JOIN users u ON u.id = m.created_by
             """;
 
+    /** Records a change of the physical stock with the document it came from. */
     public void insert(Connection connection, long productId, MovementType type, int quantityDelta,
                        String referenceNumber, long createdBy) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(

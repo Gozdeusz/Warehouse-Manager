@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** E-37: a Polish number is typed without the prefix and saved with "+48". */
+/** A Polish number is typed without the prefix and saved with "+48". */
 class PhonesTest {
 
     @ParameterizedTest
@@ -24,7 +24,7 @@ class PhonesTest {
     void numberMustHaveNineDigitsAfterThePolishPrefix(String typed) {
         ValidationException error = assertThrows(ValidationException.class, () -> Phones.required(typed));
 
-        assertEquals("Podaj telefon: 9 cyfr bez prefiksu, „+48” zostanie dodane automatycznie.", error.getMessage());
+        assertEquals("Telefon musi mieć 9 cyfr (bez +48).", error.getMessage());
     }
 
     @Test

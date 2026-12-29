@@ -14,6 +14,7 @@ import java.util.Optional;
 /** Categories and manufacturers: two tables with the same columns. */
 public class DictionaryRepository {
 
+    /** All items of the dictionary, inactive ones too, by name. */
     public List<DictionaryItem> findAll(Connection connection, DictionaryType type) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT id, name, active FROM " + table(type) + " ORDER BY name")) {
@@ -21,6 +22,7 @@ public class DictionaryRepository {
         }
     }
 
+    /** The item with the id, if it exists. */
     public Optional<DictionaryItem> findById(Connection connection, DictionaryType type, long id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT id, name, active FROM " + table(type) + " WHERE id = ?")) {
@@ -44,6 +46,7 @@ public class DictionaryRepository {
         }
     }
 
+    /** Adds an active item and returns its id. */
     public long insert(Connection connection, DictionaryType type, String name) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "INSERT INTO " + table(type) + " (name) VALUES (?)", Statement.RETURN_GENERATED_KEYS)) {
@@ -53,6 +56,7 @@ public class DictionaryRepository {
         }
     }
 
+    /** Renames the item. */
     public void updateName(Connection connection, DictionaryType type, long id, String name) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE " + table(type) + " SET name = ? WHERE id = ?")) {
@@ -62,6 +66,7 @@ public class DictionaryRepository {
         }
     }
 
+    /** Activates or deactivates the item. */
     public void updateActive(Connection connection, DictionaryType type, long id, boolean active) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE " + table(type) + " SET active = ? WHERE id = ?")) {

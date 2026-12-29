@@ -119,10 +119,21 @@
                 <version>0.0.8</version>
                 <configuration>
                     <mainClass>pl.warehousemanager.Main</mainClass>
-                    <!-- Quicker start (E-43): lighter compilation, enough for an application without long calculations. -->
+                    <!-- Quicker start: lighter compilation, enough for an application without long calculations. -->
                     <options>
                         <option>-XX:TieredStopAtLevel=1</option>
                     </options>
+                </configuration>
+            </plugin>
+            <!-- API documentation: ./mvnw javadoc:javadoc, then target/reports/apidocs/index.html -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                    <doclint>all,-missing</doclint>
+                    <doctitle>Stash - Warehouse Manager</doctitle>
+                    <windowtitle>Stash - Warehouse Manager</windowtitle>
                 </configuration>
             </plugin>
         </plugins>

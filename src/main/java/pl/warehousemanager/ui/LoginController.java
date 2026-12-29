@@ -10,6 +10,7 @@ import pl.warehousemanager.service.AuthService;
 
 import java.util.concurrent.CompletableFuture;
 
+/** Login screen; a successful login opens the main window. */
 public class LoginController {
 
     @FXML
@@ -36,7 +37,7 @@ public class LoginController {
         logo.setImage(Icons.loginLogo());
     }
 
-    /** The window opens while the database is still being prepared (E-43), so a quick login waits for it. */
+    /** The window opens while the database is still being prepared, so a quick login waits for it. */
     @FXML
     private void onLogin() {
         String username = usernameField.getText();

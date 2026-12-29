@@ -31,7 +31,7 @@ class SchemaMigrationIT {
     @BeforeAll
     void migrateEmptyTestDatabase() throws IOException, SQLException {
         database = TestDatabase.open();
-        assertEquals(2, database.recreateSchema()); // V1 schema, V2 orders to suppliers (E-40)
+        assertEquals(2, database.recreateSchema()); // V1 schema, V2 orders to suppliers
     }
 
     @AfterAll

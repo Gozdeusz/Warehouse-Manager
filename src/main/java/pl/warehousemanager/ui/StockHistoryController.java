@@ -18,9 +18,9 @@ import pl.warehousemanager.service.StockHistoryService;
 import java.util.List;
 
 /**
- * Stock movements, newest first (REQ 3.5). The type and the dates are applied with "Filtruj"; the product search narrows
- * the loaded movements with every typed letter (E-41), like in the other lists. The newest movements are shown at once,
- * the others a moment later (E-43).
+ * Stock movements, newest first. The type and the dates are applied with "Filtruj"; the product search narrows
+ * the loaded movements with every typed letter, like in the other lists. The newest movements are shown at once,
+ * the others a moment later.
  */
 public class StockHistoryController {
 

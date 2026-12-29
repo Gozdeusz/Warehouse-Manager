@@ -24,13 +24,13 @@ import java.util.List;
 import java.util.function.DoubleSupplier;
 
 /**
- * A section whose content folds away under its title, eased out (E-38); it replaces TitledPane, which animates
+ * A section whose content folds away under its title, eased out; it replaces TitledPane, which animates
  * linearly. The content keeps its height and slides under the title, so a table in it is not laid out anew on every
  * frame. In a split pane the divider decides the section's height, so there the section animates that height itself,
  * between its title and the height given by {@link #setUnfoldedHeight}.
  */
 @DefaultProperty("content")
-public class FoldingSection extends VBox {
+public final class FoldingSection extends VBox {
 
     private static final Duration DURATION = Duration.millis(250);
 
@@ -42,6 +42,7 @@ public class FoldingSection extends VBox {
     private final Timeline animation = new Timeline();
     private DoubleSupplier unfoldedHeight;
 
+    /** An unfolded section; FXML sets its title and content. */
     public FoldingSection() {
         getStyleClass().add("folding-section");
         Region arrow = new Region();
@@ -59,6 +60,7 @@ public class FoldingSection extends VBox {
         expanded.addListener((observable, wasExpanded, nowExpanded) -> fold(nowExpanded));
     }
 
+    /** The title shown next to the arrow. */
     public final StringProperty textProperty() {
         return title.textProperty();
     }
@@ -71,6 +73,7 @@ public class FoldingSection extends VBox {
         title.setText(text);
     }
 
+    /** The node that folds away under the title. */
     public final ObjectProperty<Node> contentProperty() {
         return content;
     }
@@ -83,6 +86,7 @@ public class FoldingSection extends VBox {
         content.set(node);
     }
 
+    /** Whether the content is shown; a change folds or unfolds it. */
     public final BooleanProperty expandedProperty() {
         return expanded;
     }

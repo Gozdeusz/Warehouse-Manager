@@ -20,6 +20,9 @@ public final class TestDatabase implements AutoCloseable {
     /** The small data set the integration tests are written for, see InitialDataLoader. */
     public static final String DATA_SCRIPT = "/db/seed/test_data.sql";
 
+    /** Password of the main administrator in the test database. */
+    public static final String ADMIN_PASSWORD = "admin-test-password";
+
     private static final Path CONFIG_FILE = Path.of("application-test.properties");
 
     private final HikariDataSource dataSource;
@@ -38,7 +41,8 @@ public final class TestDatabase implements AutoCloseable {
             throw new IllegalStateException("Missing " + CONFIG_FILE.toAbsolutePath()
                     + " - copy application.example.properties and set the warehouse_manager_test database");
         }
-        return AppConfig.load(CONFIG_FILE);
+        AppConfig config = AppConfig.load(CONFIG_FILE);
+        return new AppConfig(config.dbUrl(), config.dbUser(), config.dbPassword(), config.demo(), ADMIN_PASSWORD);
     }
 
     public static TestDatabase open() throws IOException, SQLException {

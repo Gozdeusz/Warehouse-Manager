@@ -51,10 +51,10 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Window for composing an order (E-35, E-37). The first "+" creates the order awaiting payment, so its units are
+ * Window for composing an order. The first "+" creates the order awaiting payment, so its units are
  * reserved at once and other users see them as unavailable; every next "+" adds units to it and "−" of a line takes
  * one off. "Zapisz zamówienie" keeps the order, "Anuluj zamówienie" or closing the window gives it up and its units
- * become available again. Each section folds with the arrow in its title, eased out (E-38); the lists share their
+ * become available again. Each section folds with the arrow in its title, eased out; the lists share their
  * space by dragging.
  */
 public class NewOrderController {
@@ -299,8 +299,7 @@ public class NewOrderController {
             close();
             return;
         }
-        if (!Dialogs.confirm("Anulować zamówienie " + order.number()
-                + "? Zarezerwowane produkty wrócą do puli dostępnych.")) {
+        if (!Dialogs.confirm("Anulować zamówienie " + order.number() + "?")) {
             return;
         }
         Order abandoned = order;
@@ -309,7 +308,7 @@ public class NewOrderController {
             orderService.abandon(abandoned.id());
             return abandoned;
         }, done -> {
-            closingMessage = "Anulowano zamówienie " + done.number() + ". Zarezerwowane produkty wróciły do puli dostępnych.";
+            closingMessage = "Anulowano zamówienie " + done.number() + ".";
             close();
         }, this::failed);
     }
@@ -412,8 +411,7 @@ public class NewOrderController {
         titleLabel.setText(created ? "Zamówienie " + order.number() : "Nowe zamówienie");
         reservationLabel.setText(created
                 ? "Towar jest zarezerwowany do " + Labels.dateTime(order.reservedUntil()) + "."
-                : "Uzupełnij dane klienta i dodawaj produkty przyciskiem „+”. "
-                + "Pierwszy produkt tworzy zamówienie i rezerwuje towar na 24 godziny.");
+                : "Pierwszy dodany produkt rezerwuje towar na 24 godziny.");
         totalLabel.setText("Razem: " + Labels.money(created ? order.totalAmount() : BigDecimal.ZERO) + " zł");
         saveButton.setDisable(!created);
     }
@@ -434,7 +432,7 @@ public class NewOrderController {
     /** Quantity of a line between "−", which takes one unit off and is always active, and "+", which adds one. */
     private final class StepperCell extends TableCell<OrderItem, OrderItem> {
 
-        private final Button minus = Tables.cellButton("−", "Odejmij sztukę, wróci do puli dostępnych");
+        private final Button minus = Tables.cellButton("−", "Odejmij sztukę");
         private final Button plus = Tables.cellButton("+", "Dodaj sztukę");
         private final Label quantity = new Label();
         private final HBox stepper = new HBox(4, minus, quantity, plus);
@@ -467,8 +465,7 @@ public class NewOrderController {
             super.updateItem(item, empty);
             boolean inactive = !empty && item != null && !activeProductIds.contains(item.productId());
             pseudoClassStateChanged(INACTIVE, inactive);
-            setTooltip(inactive ? new Tooltip("Produkt został dezaktywowany. Odejmij go z zamówienia przyciskiem „−”.")
-                    : null);
+            setTooltip(inactive ? new Tooltip("Produkt nieaktywny, usuń go przyciskiem „−”.") : null);
         }
     }
 }

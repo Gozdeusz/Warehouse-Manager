@@ -1,4 +1,4 @@
--- Data the integration tests are written for, loaded instead of the demo data (E-41): a fictional RTV and AGD shop,
+-- Data the integration tests are written for, loaded instead of the demo data: a fictional RTV and AGD shop,
 -- at most 10 rows per table (stock_movements: up to 20, derived from documents).
 -- Stock levels are not typed in: they follow from the movements (last statement), so history matches the stock.
 
@@ -48,7 +48,7 @@ VALUES ('TV-001', 'Telewizor LED 43" 4K', (SELECT id FROM categories WHERE name 
         (SELECT id FROM manufacturers WHERE name = 'Frostel'), 1899.00, 2599.00, 0, FALSE);
 
 -- On an empty database these rows get ids 1-3, so the numbers follow the application's PZ/<id> format.
--- Each delivery was ordered from the supplier a few days before it was received (E-40).
+-- Each delivery was ordered from the supplier a few days before it was received.
 INSERT INTO deliveries (delivery_number, supplier_id, status, created_by, created_at, received_by, received_at)
 VALUES ('PZ/000001', (SELECT id FROM suppliers WHERE name = 'Hurtownia RTV Antena'), 'RECEIVED',
         (SELECT id FROM users WHERE username = 'anowak'), CURRENT_DATE - INTERVAL 14 DAY + INTERVAL '15:20' HOUR_MINUTE,

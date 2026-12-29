@@ -3,8 +3,8 @@ package pl.warehousemanager.model;
 import java.math.BigDecimal;
 
 /**
- * An item of a delivery (E-40): the received quantity is null until the delivery is received and may then be smaller
- * than the ordered one. The purchase price is optional (REQ 3.3).
+ * An item of a delivery: the received quantity is null until the delivery is received and may then be smaller
+ * than the ordered one. The purchase price is optional.
  */
 public record DeliveryItem(long productId, String sku, String productName, int orderedQuantity,
                            Integer receivedQuantity, BigDecimal unitPurchasePrice) {

@@ -11,18 +11,20 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Counts and daily sums for the main panel and the statistics (REQ 3.6). "Today" is the database's date. */
+/** Counts and daily sums for the main panel and the statistics. "Today" is the database's date. */
 public class StatisticsRepository {
 
+    /** Number of active products. */
     public int countActiveProducts(Connection connection) throws SQLException {
         return count(connection, "SELECT COUNT(*) FROM products WHERE active = TRUE");
     }
 
-    /** Active products whose physical stock is below their minimum (E-33). */
+    /** Active products whose physical stock is below their minimum. */
     public int countBelowMinStock(Connection connection) throws SQLException {
         return count(connection, "SELECT COUNT(*) FROM products WHERE active = TRUE AND physical_stock < min_stock");
     }
 
+    /** Number of orders awaiting payment. */
     public int countAwaitingPayment(Connection connection) throws SQLException {
         return count(connection, "SELECT COUNT(*) FROM orders WHERE status = 'NEW'");
     }
@@ -57,7 +59,7 @@ public class StatisticsRepository {
     }
 
     /**
-     * Value of the COMPLETED orders by completion date, between the dates (both inclusive; TESTING IT-13).
+     * Value of the COMPLETED orders by completion date, between the dates (both inclusive).
      * Days without revenue are left out.
      */
     public List<DailyRevenue> revenuePerDay(Connection connection, LocalDate from, LocalDate to) throws SQLException {

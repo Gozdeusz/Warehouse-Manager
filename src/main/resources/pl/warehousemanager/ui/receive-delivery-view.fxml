@@ -12,8 +12,8 @@
       xmlns:fx="http://javafx.com/fxml/1" fx:controller="pl.warehousemanager.ui.ReceiveDeliveryController">
     <Label fx:id="titleLabel" styleClass="page-title"/>
     <Label fx:id="orderLabel" wrapText="true" minHeight="-Infinity"/>
-    <Label text="Sprawdź ilościową poprawność dostawy" styleClass="section-title"/>
-    <Label text="Policz towar i przy każdej pozycji wpisz, ile sztuk przyjęto. Zaznacz „Zgadza się”, gdy ilość jest zgodna z zamówieniem. Dostawę z brakami też można przyjąć: stany wzrosną o przyjęte ilości."
+    <Label text="Sprawdź ilości" styleClass="section-title"/>
+    <Label text="Wpisz przyjętą ilość albo zaznacz „Zgadza się”."
            styleClass="details" wrapText="true" minHeight="-Infinity"/>
     <TableView fx:id="itemsTable" VBox.vgrow="ALWAYS">
         <placeholder>

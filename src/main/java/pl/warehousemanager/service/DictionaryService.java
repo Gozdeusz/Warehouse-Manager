@@ -10,7 +10,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Categories and manufacturers (REQ 3.1): everyone can read them, only administrators change them. */
+/** Categories and manufacturers: everyone can read them, only administrators change them. */
 public class DictionaryService {
 
     private static final int MAX_NAME_LENGTH = 100;
@@ -20,21 +20,25 @@ public class DictionaryService {
     private final DictionaryRepository dictionaries;
     private final SessionContext session;
 
-    public DictionaryService(TransactionRunner transactions, DictionaryRepository dictionaries, SessionContext session) {
+    public DictionaryService(TransactionRunner transactions, DictionaryRepository dictionaries,
+                             SessionContext session) {
         this.transactions = transactions;
         this.dictionaries = dictionaries;
         this.session = session;
     }
 
+    /** All items, inactive ones too. */
     public List<DictionaryItem> findAll(DictionaryType type) {
         session.requireUser();
         return transactions.inTransaction(connection -> dictionaries.findAll(connection, type));
     }
 
+    /** Active items, to choose from in forms and filters. */
     public List<DictionaryItem> findActive(DictionaryType type) {
         return findAll(type).stream().filter(DictionaryItem::active).toList();
     }
 
+    /** Adds an item with a unique name. */
     public DictionaryItem add(DictionaryType type, String name) {
         session.requireAdmin();
         String validName = Validation.required(name, MAX_NAME_LENGTH, "Nazwa");
@@ -47,6 +51,7 @@ public class DictionaryService {
         }), NAME_TAKEN);
     }
 
+    /** Renames an item; the name stays unique. */
     public DictionaryItem rename(DictionaryType type, long id, String name) {
         session.requireAdmin();
         String validName = Validation.required(name, MAX_NAME_LENGTH, "Nazwa");
@@ -60,6 +65,7 @@ public class DictionaryService {
         }), NAME_TAKEN);
     }
 
+    /** Activates or deactivates an item; the products keep it. */
     public DictionaryItem setActive(DictionaryType type, long id, boolean active) {
         session.requireAdmin();
         return transactions.inTransaction(connection -> {

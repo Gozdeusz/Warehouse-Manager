@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A failure in the middle of an order operation rolls all of it back; repeating the operation afterwards
- * applies it exactly once (E-27).
+ * applies it exactly once.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class OrderRollbackIT {
@@ -69,7 +69,8 @@ class OrderRollbackIT {
     @BeforeEach
     void loadDemoDataAsEmployee() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
         session = new SessionContext();
         session.start(transactions.inTransaction(connection -> users.findCredentials(connection, "jkowalski"))
                 .orElseThrow().user());

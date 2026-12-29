@@ -14,7 +14,7 @@
 <VBox fx:id="root" styleClass="delivery-window" spacing="8" xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1" fx:controller="pl.warehousemanager.ui.NewDeliveryController">
     <Label text="Zamówienie u dostawcy" styleClass="page-title"/>
-    <Label text="Wybierz dostawcę i dodaj produkty, które u niego zamawiasz. Zamówienie trafi na listę dostaw jako oczekujące; stany magazynowe wzrosną dopiero po przyjęciu dostawy."
+    <Label text="Wybierz dostawcę i dodaj produkty. Stany wzrosną po przyjęciu dostawy."
            styleClass="details" wrapText="true" minHeight="-Infinity"/>
     <HBox spacing="8" alignment="CENTER_LEFT">
         <Label text="Dostawca:" minWidth="-Infinity"/>

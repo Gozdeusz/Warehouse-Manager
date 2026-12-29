@@ -58,7 +58,8 @@ class ProductCatalogIT {
     @BeforeEach
     void loadDemoDataAsAdmin() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
         SessionContext session = new SessionContext();
         session.start(transactions.inTransaction(connection -> users.findCredentials(connection, "admin"))
                 .orElseThrow().user());
@@ -86,7 +87,7 @@ class ProductCatalogIT {
         assertEquals(Set.of(), skus(new ProductFilter(null, audio, visiona)));
     }
 
-    // E-36: the filter opened from the main panel's tile shows the products the tile counts
+    // The filter opened from the main panel's tile shows the products the tile counts
     @Test
     void belowMinStockFilterKeepsActiveProductsWithFewerUnitsThanTheirMinimum() {
         List<Product> belowMinimum = productService.search(ProductFilter.ALL).stream()
@@ -116,7 +117,6 @@ class ProductCatalogIT {
         assertEquals(2, vacuum.availableQuantity());
     }
 
-    // IT-03
     @Test
     void rejectsDuplicateSkuIgnoringCase() {
         ProductData duplicate = newProduct("tv-001");
@@ -147,7 +147,8 @@ class ProductCatalogIT {
     void inactiveCategoryCanBeUsedOnlyAfterReactivation() {
         long largeAppliances = dictionaryId(DictionaryType.CATEGORY, "Duże AGD");
         ProductData washer = new ProductData("DA-002", "Pralka 7 kg", largeAppliances,
-                dictionaryId(DictionaryType.MANUFACTURER, "Domilux"), new BigDecimal("1199.00"), new BigDecimal("1599.00"), 0);
+                dictionaryId(DictionaryType.MANUFACTURER, "Domilux"), new BigDecimal("1199.00"),
+                new BigDecimal("1599.00"), 0);
 
         assertThrows(ValidationException.class, () -> productService.add(washer));
         dictionaryService.setActive(DictionaryType.CATEGORY, largeAppliances, true);
@@ -179,7 +180,8 @@ class ProductCatalogIT {
 
     private ProductData newProduct(String sku) {
         return new ProductData(sku, "Pilot uniwersalny", dictionaryId(DictionaryType.CATEGORY, "Telewizory"),
-                dictionaryId(DictionaryType.MANUFACTURER, "Visiona"), new BigDecimal("15.00"), new BigDecimal("24.99"), 3);
+                dictionaryId(DictionaryType.MANUFACTURER, "Visiona"), new BigDecimal("15.00"),
+                new BigDecimal("24.99"), 3);
     }
 
     private Product product(String sku) {

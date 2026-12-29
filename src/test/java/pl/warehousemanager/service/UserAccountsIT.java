@@ -57,7 +57,8 @@ class UserAccountsIT {
     @BeforeEach
     void loadDemoDataIntoEmptyDatabase() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
         session = new SessionContext();
         PasswordHasher passwordHasher = new PasswordHasher();
         authService = new AuthService(transactions, users, passwordHasher, session);
@@ -66,7 +67,8 @@ class UserAccountsIT {
 
     @Test
     void loadsMainAdminAndTwoDemoEmployeesOnlyIntoEmptyDatabase() {
-        assertFalse(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertFalse(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
 
         actAsMainAdmin();
         Map<String, Role> roles = userService.findAll().stream()
@@ -77,13 +79,34 @@ class UserAccountsIT {
     @Test
     void withoutDemoModeLoadsOnlyMainAdmin() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users).loadIfEmpty(false));
+        assertTrue(new InitialDataLoader(transactions, users).loadIfEmpty(TestDatabase.ADMIN_PASSWORD, false));
 
         actAsMainAdmin();
         assertEquals(1, userService.findAll().size());
     }
 
-    // IT-14
+    @Test
+    void mainAdminLogsInWithConfiguredPassword() {
+        assertEquals(Role.ADMIN, authService.login("admin", TestDatabase.ADMIN_PASSWORD).role());
+    }
+
+    @Test
+    void emptyDatabaseNeedsAdminPasswordOfAllowedLength() {
+        database.recreateSchema();
+        InitialDataLoader loader = new InitialDataLoader(transactions, users);
+
+        assertThrows(IllegalStateException.class, () -> loader.loadIfEmpty(null, false));
+        assertThrows(IllegalStateException.class, () -> loader.loadIfEmpty(" ", false));
+        assertThrows(IllegalStateException.class, () -> loader.loadIfEmpty("7-chars", false));
+        assertThrows(IllegalStateException.class, () -> loader.loadIfEmpty("x".repeat(73), false));
+        assertEquals(0L, transactions.inTransaction(users::count));
+    }
+
+    @Test
+    void databaseWithUsersNeedsNoAdminPassword() {
+        assertFalse(new InitialDataLoader(transactions, users).loadIfEmpty(null, true));
+    }
+
     @Test
     void storesPasswordsOnlyAsBcryptHashes() throws SQLException {
         actAsMainAdmin();
@@ -95,7 +118,6 @@ class UserAccountsIT {
         assertTrue(BCrypt.checkpw(PASSWORD, hashes.get("tester")));
     }
 
-    // IT-14
     @Test
     void rejectsLoginWithWrongPasswordOrInactiveAccount() {
         actAsMainAdmin();
@@ -113,7 +135,6 @@ class UserAccountsIT {
         assertTrue(session.currentUser().isEmpty());
     }
 
-    // IT-03 (users)
     @Test
     void rejectsDuplicateLoginIgnoringCase() {
         actAsMainAdmin();

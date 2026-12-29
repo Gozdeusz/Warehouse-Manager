@@ -14,7 +14,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Product catalog (REQ 3.2): everyone browses it, only administrators edit it. Stock changes only by deliveries. */
+/** Product catalog: everyone browses it, only administrators edit it. Stock changes only by deliveries. */
 public class ProductService {
 
     private static final String SKU_TAKEN = "Produkt o tym SKU już istnieje.";
@@ -32,15 +32,18 @@ public class ProductService {
         this.session = session;
     }
 
+    /** Products matching the filter. */
     public List<Product> search(ProductFilter filter) {
         session.requireUser();
         return transactions.inTransaction(connection -> products.search(connection, filter));
     }
 
+    /** Active products, e.g. to add to an order or a delivery. */
     public List<Product> findActive() {
         return search(ProductFilter.ALL).stream().filter(Product::active).toList();
     }
 
+    /** Adds a product with a unique SKU and no stock. */
     public Product add(ProductData data) {
         session.requireAdmin();
         ProductData valid = validate(data);
@@ -54,6 +57,7 @@ public class ProductService {
         }), SKU_TAKEN);
     }
 
+    /** Saves a product's details; its stock changes only with orders and deliveries. */
     public Product update(long id, ProductData data) {
         session.requireAdmin();
         ProductData valid = validate(data);
@@ -68,6 +72,7 @@ public class ProductService {
         }), SKU_TAKEN);
     }
 
+    /** Activates or deactivates a product. */
     public Product setActive(long id, boolean active) {
         session.requireAdmin();
         return transactions.inTransaction(connection -> {

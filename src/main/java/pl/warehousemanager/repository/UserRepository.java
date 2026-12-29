@@ -12,17 +12,21 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/** JDBC access to user accounts. */
 public class UserRepository {
 
     private static final String SELECT_USER =
             "SELECT id, username, full_name, role, active, created_at FROM users";
 
+    /** An account with its password hash, read only to check a login. */
     public record Credentials(User user, String passwordHash) {
     }
 
+    /** The account with the login and its password hash, if it exists. */
     public Optional<Credentials> findCredentials(Connection connection, String username) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT id, username, full_name, role, active, created_at, password_hash FROM users WHERE username = ?")) {
+                "SELECT id, username, full_name, role, active, created_at, password_hash "
+                        + "FROM users WHERE username = ?")) {
             statement.setString(1, username);
             try (ResultSet row = statement.executeQuery()) {
                 if (!row.next()) {
@@ -33,20 +37,24 @@ public class UserRepository {
         }
     }
 
+    /** All accounts, by login. */
     public List<User> findAll(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_USER + " ORDER BY username")) {
             return Jdbc.list(statement, UserRepository::map);
         }
     }
 
+    /** The account with the id, if it exists. */
     public Optional<User> findById(Connection connection, long id) throws SQLException {
         return findOne(connection, SELECT_USER + " WHERE id = ?", id);
     }
 
+    /** Locks the account row until the end of the transaction. */
     public Optional<User> lockById(Connection connection, long id) throws SQLException {
         return findOne(connection, SELECT_USER + " WHERE id = ? FOR UPDATE", id);
     }
 
+    /** Whether the login is taken. */
     public boolean existsByUsername(Connection connection, String username) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement("SELECT 1 FROM users WHERE username = ?")) {
             statement.setString(1, username);
@@ -56,6 +64,7 @@ public class UserRepository {
         }
     }
 
+    /** Number of accounts. */
     public long count(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM users");
              ResultSet row = statement.executeQuery()) {
@@ -79,6 +88,7 @@ public class UserRepository {
         }
     }
 
+    /** Adds an active account and returns its id. */
     public long insert(Connection connection, String username, String passwordHash, String fullName, Role role)
             throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
@@ -96,6 +106,7 @@ public class UserRepository {
         }
     }
 
+    /** Changes the account's role. */
     public void updateRole(Connection connection, long id, Role role) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement("UPDATE users SET role = ? WHERE id = ?")) {
             statement.setString(1, role.name());
@@ -104,6 +115,7 @@ public class UserRepository {
         }
     }
 
+    /** Activates or deactivates the account. */
     public void updateActive(Connection connection, long id, boolean active) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement("UPDATE users SET active = ? WHERE id = ?")) {
             statement.setBoolean(1, active);

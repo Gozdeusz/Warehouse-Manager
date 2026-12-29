@@ -8,6 +8,7 @@ public record ProductFilter(String text, Long categoryId, Long manufacturerId, b
 
     public static final ProductFilter ALL = new ProductFilter(null, null, null);
 
+    /** A filter without the minimum stock condition. */
     public ProductFilter(String text, Long categoryId, Long manufacturerId) {
         this(text, categoryId, manufacturerId, false);
     }

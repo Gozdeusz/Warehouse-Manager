@@ -26,8 +26,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Deliveries (REQ 3.3, TECHNICAL_DESIGN 3): goods are ordered from a supplier and received later, after counting what
- * arrived (E-40); the receipt changes the stock in one transaction. Deliveries can be listed with their items (E-39).
+ * Deliveries: goods are ordered from a supplier and received later, after counting what
+ * arrived; the receipt changes the stock in one transaction. Deliveries can be listed with their items.
  */
 public class DeliveryService {
 
@@ -64,7 +64,8 @@ public class DeliveryService {
                     .orElseThrow(() -> new ValidationException(
                             "Wybrany dostawca jest nieaktywny lub nie istnieje. Odśwież listę."));
             if (!products.lockActiveIds(connection, productIds).containsAll(productIds)) {
-                throw new ValidationException("Co najmniej jeden produkt jest nieaktywny lub nie istnieje. Odśwież listę.");
+                throw new ValidationException(
+                        "Co najmniej jeden produkt jest nieaktywny lub nie istnieje. Odśwież listę.");
             }
             long deliveryId = deliveries.insert(connection, supplier.id(), user.id());
             String number = deliveryNumber(deliveryId);
@@ -120,6 +121,7 @@ public class DeliveryService {
         return transactions.inTransaction(connection -> deliveries.find(connection, filter));
     }
 
+    /** Items of the delivery. */
     public List<DeliveryItem> findItems(long deliveryId) {
         session.requireUser();
         return transactions.inTransaction(connection -> deliveries.findItems(connection, deliveryId));

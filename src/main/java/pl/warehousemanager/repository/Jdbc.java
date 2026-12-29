@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** JDBC helpers shared by the repositories: rows mapped to a list and parameters of IN lists. */
 final class Jdbc {
 
     @FunctionalInterface

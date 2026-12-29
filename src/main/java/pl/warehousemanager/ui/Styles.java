@@ -10,11 +10,11 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
 
-/** The application's single stylesheet (TECHNICAL_DESIGN 1), the fonts it uses and the easing of its animations. */
+/** The application's single stylesheet, the fonts it uses and the easing of its animations. */
 public final class Styles {
 
     static final String STYLESHEET = Objects.requireNonNull(Styles.class.getResource("app.css")).toExternalForm();
-    /** Ease-out (E-38): an animation answers a click at once and slows down only as it settles. */
+    /** Ease-out: an animation answers a click at once and slows down only as it settles. */
     static final Interpolator EASE_OUT = Interpolator.SPLINE(0, 0, 0.2, 1);
 
     private static final Logger log = LoggerFactory.getLogger(Styles.class);

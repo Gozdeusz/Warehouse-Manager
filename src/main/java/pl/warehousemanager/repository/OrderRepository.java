@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+/** JDBC access to customer orders and their items. */
 public class OrderRepository {
 
     /** Order row locked for a change; the reservation is checked against the database clock. */
@@ -41,7 +42,8 @@ public class OrderRepository {
             throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "INSERT INTO orders (order_number, delivery_type, customer_name, customer_phone, shipping_address, "
-                        + "total_amount, created_by, reserved_until) VALUES (?, ?, ?, ?, ?, ?, ?, NOW() + INTERVAL 24 HOUR)",
+                        + "total_amount, created_by, reserved_until) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, NOW() + INTERVAL 24 HOUR)",
                 Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, UUID.randomUUID().toString());
             statement.setString(2, order.deliveryType().name());
@@ -55,6 +57,7 @@ public class OrderRepository {
         }
     }
 
+    /** Sets the order number, which is built from its id. */
     public void updateNumber(Connection connection, long id, String number) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE orders SET order_number = ? WHERE id = ?")) {
@@ -64,6 +67,7 @@ public class OrderRepository {
         }
     }
 
+    /** Adds an item with its unit price. */
     public void insertItem(Connection connection, long orderId, OrderItem item) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)")) {
@@ -109,6 +113,7 @@ public class OrderRepository {
         }
     }
 
+    /** Number of items of the order. */
     public int countItems(Connection connection, long orderId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT COUNT(*) FROM order_items WHERE order_id = ?")) {
@@ -131,6 +136,7 @@ public class OrderRepository {
         }
     }
 
+    /** Saves the way of delivery and the customer's details. */
     public void updateCustomer(Connection connection, long orderId, CustomerData customer) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE orders SET delivery_type = ?, customer_name = ?, customer_phone = ?, shipping_address = ? "
@@ -154,6 +160,7 @@ public class OrderRepository {
         }
     }
 
+    /** The order with the id, if it exists. */
     public Optional<Order> findById(Connection connection, long id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_ORDER + "WHERE o.id = ?")) {
             statement.setLong(1, id);
@@ -177,6 +184,7 @@ public class OrderRepository {
         }
     }
 
+    /** Locks the order row until the end of the transaction; the result also says whether its reservation is valid. */
     public Optional<LockedOrder> lockById(Connection connection, long id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT id, order_number, delivery_type, status, reserved_until > NOW() AS reservation_valid, "
@@ -210,7 +218,7 @@ public class OrderRepository {
     }
 
     /**
-     * Ends unpaid reservations older than 24 hours (TECHNICAL_DESIGN 3); returns the number of expired orders.
+     * Ends unpaid reservations older than 24 hours; returns the number of expired orders.
      * Overdue orders are read without locks and changed one by one by id, so each order row is locked the same way
      * as in payment and cancellation. A single UPDATE through the status index deadlocked with them.
      */

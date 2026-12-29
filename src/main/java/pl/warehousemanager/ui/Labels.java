@@ -54,7 +54,7 @@ final class Labels {
         };
     }
 
-    /** Short, for the delivery list; the details say what a waiting delivery waits for (E-40). */
+    /** Short, for the delivery list; the details say what a waiting delivery waits for. */
     static String deliveryStatus(DeliveryStatus status) {
         return switch (status) {
             case ORDERED -> "Oczekuje";
@@ -94,7 +94,7 @@ final class Labels {
     }
 
     /**
-     * A filter ComboBox whose list starts with its prompt, e.g. "Wszystkie kategorie", standing for no filter (E-38):
+     * A filter ComboBox whose list starts with its prompt, e.g. "Wszystkie kategorie", standing for no filter:
      * the filter can be cleared in the list as well as with "Wyczyść filtry". Its items are set with
      * {@link #filterItems}.
      */

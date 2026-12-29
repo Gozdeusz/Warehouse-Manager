@@ -16,6 +16,7 @@ import pl.warehousemanager.service.SupplierService;
 import java.util.List;
 import java.util.Objects;
 
+/** Settings tab with the suppliers: a list and a form to add, edit and deactivate them. */
 public class SuppliersController {
 
     @FXML

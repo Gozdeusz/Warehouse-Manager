@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AppContextIT {
 
-    /** The database is prepared in the background (E-43); closing the login window must not break a migration off. */
+    /** The database is prepared in the background; closing the login window must not break a migration off. */
     @Test
     void closingRightAfterStartLeavesPreparedDatabase() throws IOException, SQLException {
         try (TestDatabase database = TestDatabase.open()) {

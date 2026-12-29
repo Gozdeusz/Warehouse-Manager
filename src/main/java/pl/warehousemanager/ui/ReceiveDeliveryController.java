@@ -28,7 +28,7 @@ import pl.warehousemanager.service.DeliveryService;
 import java.util.List;
 
 /**
- * Receiving a delivery ordered earlier (E-40): the received quantity of each item is counted and typed in, 0 at first,
+ * Receiving a delivery ordered earlier: the received quantity of each item is counted and typed in, 0 at first,
  * and "Zgadza się" puts the ordered quantity. A delivery with missing goods is received too, so that the stock matches
  * what arrived. The window closes only with "Anuluj" or once the delivery is received.
  */
@@ -110,14 +110,13 @@ public class ReceiveDeliveryController {
     private void onConfirm() {
         List<Row> rows = itemsTable.getItems();
         if (rows.stream().allMatch(row -> row.quantity() == 0)) {
-            Dialogs.showWarning("Nie wpisano żadnej przyjętej ilości. Policz towar i wpisz, ile sztuk przyjęto.");
+            Dialogs.showWarning("Wpisz, ile sztuk przyjęto.");
             return;
         }
         int missing = rows.stream().mapToInt(Row::missing).sum();
         long shortItems = rows.stream().filter(row -> row.missing() > 0).count();
         if (missing > 0 && !Dialogs.confirm("Brakuje " + missing + " szt. w " + (shortItems == 1 ? "1 pozycji"
-                : shortItems + " pozycjach") + ". Stany wzrosną tylko o przyjęte ilości, a braki zostaną zapisane "
-                + "przy dostawie. Potwierdzić dostawę?")) {
+                : shortItems + " pozycjach") + ". Przyjąć dostawę z brakami?")) {
             return;
         }
         List<ReceivedQuantity> counted = rows.stream().map(Row::counted).toList();
@@ -130,7 +129,7 @@ public class ReceiveDeliveryController {
     @FXML
     private void onCancel() {
         if (itemsTable.getItems().stream().allMatch(row -> row.quantity() == 0)
-                || Dialogs.confirm("Zamknąć bez przyjęcia dostawy? Wpisane ilości nie zostaną zapisane.")) {
+                || Dialogs.confirm("Zamknąć bez przyjęcia dostawy?")) {
             window.close();
         }
     }

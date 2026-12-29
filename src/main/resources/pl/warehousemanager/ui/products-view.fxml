@@ -40,7 +40,7 @@
         </columns>
     </TableView>
     <VBox fx:id="adminPane" spacing="8">
-        <Label text="Produkt - zaznacz wiersz w tabeli, aby go edytować (ceny w zł)" styleClass="section-title"/>
+        <Label text="Produkt [zł]" styleClass="section-title"/>
         <HBox spacing="8">
             <TextField fx:id="skuField" promptText="SKU" prefWidth="100"/>
             <TextField fx:id="nameField" promptText="Nazwa" prefWidth="240"/>

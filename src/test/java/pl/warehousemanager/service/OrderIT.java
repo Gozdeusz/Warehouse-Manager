@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Orders and reservations on the demo data (TESTING IT-04 to IT-12). */
+/** Orders and reservations on the demo data. */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class OrderIT {
 
@@ -68,7 +68,8 @@ class OrderIT {
     @BeforeEach
     void loadDemoDataAsEmployee() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
         SessionContext session = new SessionContext();
         session.start(transactions.inTransaction(connection -> users.findCredentials(connection, "jkowalski"))
                 .orElseThrow().user());
@@ -78,7 +79,6 @@ class OrderIT {
         historyService = new StockHistoryService(transactions, movements, session);
     }
 
-    // IT-04
     @Test
     void newOrderReservesUnitsWithoutChangingStock() {
         Order order = orderService.create(pickup(line("MA-001", 3)));
@@ -96,7 +96,6 @@ class OrderIT {
         assertEquals(7, kettle.availableQuantity());
     }
 
-    // IT-05
     @Test
     void orderAboveAvailableQuantityIsRejectedWhole() throws SQLException {
         InsufficientStockException error = assertThrows(InsufficientStockException.class,
@@ -109,7 +108,6 @@ class OrderIT {
         assertEquals(0, product("MA-001").reservedQuantity());
     }
 
-    // IT-06
     @Test
     void paymentTakesUnitsOffStockAndRecordsMovement() {
         Order order = orderService.create(pickup(line("MA-001", 3)));
@@ -128,7 +126,6 @@ class OrderIT {
         assertEquals("Jan Kowalski", movement.userName());
     }
 
-    // IT-07
     @Test
     void secondPaymentChangesNothing() {
         Order order = orderService.create(pickup(line("MA-001", 3)));
@@ -140,7 +137,6 @@ class OrderIT {
         assertEquals(1, movementsOf(order.number()).size());
     }
 
-    // IT-08
     @Test
     void expiredReservationReleasesUnitsAndBlocksPayment() throws SQLException {
         Order first = orderService.create(pickup(line("MA-003", 2)));
@@ -156,7 +152,6 @@ class OrderIT {
         assertEquals(2, product("MA-003").reservedQuantity());
     }
 
-    // IT-09
     @Test
     void cancellingNewOrderReleasesReservation() {
         Order order = orderService.create(pickup(line("MA-001", 3)));
@@ -170,7 +165,6 @@ class OrderIT {
         assertEquals(List.of(), movementsOf(order.number()));
     }
 
-    // IT-10
     @Test
     void cancellingPaidOrderReturnsUnitsOnce() {
         Order paid = order("ZAM/000006");
@@ -188,7 +182,6 @@ class OrderIT {
         assertEquals("Jan Kowalski", returned.getFirst().userName());
     }
 
-    // IT-11
     @Test
     void shippedCompletedOrExpiredOrderCannotBeCancelled() throws SQLException {
         for (String number : List.of("ZAM/000005", "ZAM/000001", "ZAM/000004")) {
@@ -199,7 +192,6 @@ class OrderIT {
         assertEquals(18, count("SELECT COUNT(*) FROM stock_movements"));
     }
 
-    // IT-12
     @Test
     void catalogPriceChangeDoesNotChangeSavedOrder() throws SQLException {
         Order order = orderService.create(pickup(line("MA-001", 2)));
@@ -245,7 +237,7 @@ class OrderIT {
         assertEquals(0, product("TV-001").reservedQuantity());
     }
 
-    /** An opened order list starts with the newest orders and gets the others a moment later (E-43). */
+    /** An opened order list starts with the newest orders and gets the others a moment later. */
     @Test
     void newestOrdersAreBeginningOfList() {
         List<Order> all = orderService.find(null);

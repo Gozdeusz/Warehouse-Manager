@@ -2,12 +2,13 @@ package pl.warehousemanager.config;
 
 import com.zaxxer.hikari.HikariDataSource;
 
+/** Creates the HikariCP connection pool for the configured MySQL database. */
 public final class DataSourceFactory {
 
     private DataSourceFactory() {
     }
 
-    /** The pool connects with its first query, not here, so that the window does not wait for the database (E-43). */
+    /** The pool connects with its first query, not here, so that the window does not wait for the database. */
     public static HikariDataSource create(AppConfig config) {
         HikariDataSource dataSource = new HikariDataSource();
         dataSource.setPoolName("warehouse-pool");

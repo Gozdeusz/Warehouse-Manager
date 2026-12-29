@@ -57,7 +57,8 @@ class OrderServiceTest {
             new LockedProduct(3, "TV-003", "Uchwyt ścienny", 10, new BigDecimal("129.00"), true);
     private static final LockedProduct HEADPHONES =
             new LockedProduct(7, "AU-002", "Słuchawki bezprzewodowe", 8, new BigDecimal("299.00"), true);
-    private static final OrderItem MOUNT_ITEM = new OrderItem(3, "TV-003", "Uchwyt ścienny", 1, new BigDecimal("129.00"));
+    private static final OrderItem MOUNT_ITEM =
+            new OrderItem(3, "TV-003", "Uchwyt ścienny", 1, new BigDecimal("129.00"));
     private static final OrderItem HEADPHONES_ITEM =
             new OrderItem(7, "AU-002", "Słuchawki bezprzewodowe", 2, new BigDecimal("299.00"));
     private static final CustomerData CUSTOMER =
@@ -334,7 +335,7 @@ class OrderServiceTest {
         assertEquals("ZAM/1234567", OrderService.orderNumber(1_234_567));
     }
 
-    // E-35: the order window adds units to an order awaiting payment, so they are reserved at once
+    // The order window adds units to an order awaiting payment, so they are reserved at once
 
     @Test
     void addedProductIsReservedAtItsCurrentPriceAfterLockingOrderThenProduct() throws SQLException {
@@ -434,7 +435,8 @@ class OrderServiceTest {
     void firstUnitStartsTheOrderWithTheCustomersFullNameAndPhoneWithPrefix() throws SQLException {
         when(products.lockForOrder(any(), eq(List.of(3L)))).thenReturn(List.of(MOUNT));
 
-        orderService.start(new CustomerData(DeliveryType.PICKUP, " Jan ", " Nowak ", "600100200", "ul. Lipowa 1"), 3, 2);
+        orderService.start(new CustomerData(DeliveryType.PICKUP, " Jan ", " Nowak ", "600100200", "ul. Lipowa 1"),
+                3, 2);
 
         verify(orders).insert(any(), eq(new NewOrder(DeliveryType.PICKUP, "Jan Nowak", "+48 600 100 200", null,
                 List.of(new OrderLine(3, 2)))), eq(new BigDecimal("258.00")), eq(2L));

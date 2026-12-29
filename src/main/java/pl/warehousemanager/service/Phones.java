@@ -5,7 +5,7 @@ import pl.warehousemanager.exception.ValidationException;
 import java.util.regex.Pattern;
 
 /**
- * Phone numbers of customers and suppliers (E-37). A Polish company, so 9 digits are typed without the prefix and saved
+ * Phone numbers of customers and suppliers. A Polish company, so 9 digits are typed without the prefix and saved
  * as "+48 600 100 200"; a prefix typed anyway (+48, 48 or 0048) is accepted.
  */
 public final class Phones {
@@ -46,7 +46,7 @@ public final class Phones {
 
     private static String normalize(String text) {
         if (!ALLOWED.matcher(text).matches() || withoutPrefix(text).length() != DIGITS) {
-            throw new ValidationException("Podaj telefon: 9 cyfr bez prefiksu, „+48” zostanie dodane automatycznie.");
+            throw new ValidationException("Telefon musi mieć 9 cyfr (bez +48).");
         }
         return "+48 " + grouped(withoutPrefix(text));
     }

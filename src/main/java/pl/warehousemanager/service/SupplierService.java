@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** Suppliers (REQ 3.1): administrators manage them, every user picks an active one for a delivery. */
+/** Suppliers: administrators manage them, every user picks an active one for a delivery. */
 public class SupplierService {
 
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
@@ -27,16 +27,19 @@ public class SupplierService {
         this.session = session;
     }
 
+    /** All suppliers, inactive ones too. */
     public List<Supplier> findAll() {
         session.requireAdmin();
         return transactions.inTransaction(suppliers::findAll);
     }
 
+    /** Active suppliers, to order a delivery from. */
     public List<Supplier> findActive() {
         session.requireUser();
         return transactions.inTransaction(suppliers::findAll).stream().filter(Supplier::active).toList();
     }
 
+    /** Adds a supplier with a unique name. */
     public Supplier add(SupplierData data) {
         session.requireAdmin();
         SupplierData valid = validate(data);
@@ -49,6 +52,7 @@ public class SupplierService {
         }), NAME_TAKEN);
     }
 
+    /** Saves a supplier's details. */
     public Supplier update(long id, SupplierData data) {
         session.requireAdmin();
         SupplierData valid = validate(data);
@@ -62,6 +66,7 @@ public class SupplierService {
         }), NAME_TAKEN);
     }
 
+    /** Activates or deactivates a supplier. */
     public Supplier setActive(long id, boolean active) {
         session.requireAdmin();
         return transactions.inTransaction(connection -> {

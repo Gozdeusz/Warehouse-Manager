@@ -33,7 +33,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * Deliveries (E-39, E-40), those waiting for receipt first, filtered by supplier and dates as soon as a filter changes.
+ * Deliveries, those waiting for receipt first, filtered by supplier and dates as soon as a filter changes.
  * The supplier and the items of the selected delivery are shown on two cards under the list. Goods are ordered from a
  * supplier in a window of their own, and a waiting delivery is received in another one, after counting what arrived.
  */
@@ -159,8 +159,7 @@ public class DeliveriesController {
         form.showAndWait(navigator.modalWindow(View.NEW_DELIVERY, form, ORDER_WINDOW_WIDTH, ORDER_WINDOW_HEIGHT));
         if (form.orderedNumber() != null) {
             loadSuppliers(); // the supplier may appear on the list for the first time
-            show(form.orderedNumber(), "Zamówiono dostawę " + form.orderedNumber()
-                    + ". Gdy towar dotrze, zaznacz ją i kliknij „Przyjmij dostawę”.");
+            show(form.orderedNumber(), "Zamówiono dostawę " + form.orderedNumber() + ".");
         }
     }
 
@@ -250,7 +249,7 @@ public class DeliveriesController {
         itemsTitleLabel.setText("Pozycje dostawy " + delivery.number());
         datesLabel.setText("Zamówiono: " + Labels.dateTime(delivery.orderedAt()) + " (" + delivery.orderedByName()
                 + ")\n" + (delivery.awaitsReceipt()
-                ? "Oczekuje na przyjęcie: gdy towar dotrze, kliknij „Przyjmij dostawę”."
+                ? "Oczekuje na przyjęcie."
                 : "Przyjęto: " + Labels.dateTime(delivery.receivedAt()) + " (" + delivery.receivedByName() + ")"));
         datesLabel.setVisible(true);
         itemsTotalLabel.setText("Razem: " + Labels.money(delivery.value()) + " zł");

@@ -162,7 +162,7 @@ public class MainController {
         slideIn();
     }
 
-    /** E-40: the module slides out from under the menu and fades in, slowing down as it settles. */
+    /** The module slides out from under the menu and fades in, slowing down as it settles. */
     private void slideIn() {
         if (slide != null) {
             slide.stop();

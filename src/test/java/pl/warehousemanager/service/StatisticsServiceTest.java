@@ -69,7 +69,8 @@ class StatisticsServiceTest {
                 .thenReturn(List.of(new DailyRevenue(DAY, new BigDecimal("238.00"))));
 
         assertEquals(List.of(new DailyRevenue(DAY.minusDays(2), ZERO), new DailyRevenue(DAY.minusDays(1), ZERO),
-                new DailyRevenue(DAY, new BigDecimal("238.00"))), statisticsService.revenuePerDay(DAY.minusDays(2), DAY));
+                new DailyRevenue(DAY, new BigDecimal("238.00"))),
+                statisticsService.revenuePerDay(DAY.minusDays(2), DAY));
     }
 
     @Test
@@ -105,7 +106,8 @@ class StatisticsServiceTest {
     @Test
     void stockLevelsLeaveOutInactiveProducts() throws SQLException {
         Product active = product(1, true);
-        when(products.search(any(), eq(new ProductFilter(null, 3L, null)))).thenReturn(List.of(active, product(2, false)));
+        when(products.search(any(), eq(new ProductFilter(null, 3L, null))))
+                .thenReturn(List.of(active, product(2, false)));
 
         assertEquals(List.of(active), statisticsService.stockLevels(3L));
     }

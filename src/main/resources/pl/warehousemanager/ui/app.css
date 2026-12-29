@@ -1,4 +1,4 @@
-/* Warehouse Manager - the single stylesheet of the application (TECHNICAL_DESIGN 1).
+/* Warehouse Manager - the single stylesheet of the application.
    Variant A: black menu, light content, lime accent. Fonts: Manrope (text), Barlow Condensed (headings). */
 
 .root {
@@ -325,7 +325,7 @@
     -fx-alignment: center;
 }
 
-/* The arrow of a sorted column is drawn on the margin of the heading, so the text is not cut (E-42) */
+/* The arrow of a sorted column is drawn on the margin of the heading, so the text is not cut */
 .table-view .column-header > GridPane {
     -fx-padding: 0;
     -fx-translate-x: -6;
@@ -347,7 +347,7 @@
     -fx-cell-size: 32;
 }
 
-/* The row under the pointer is highlighted; a selected row keeps its colour (E-40) */
+/* The row under the pointer is highlighted; a selected row keeps its colour */
 .table-row-cell:filled:hover {
     -fx-background: -fx-cell-hover-color;
 }
@@ -374,7 +374,7 @@
     -fx-alignment: center;
 }
 
-/* A received quantity smaller than the ordered one (E-40) */
+/* A received quantity smaller than the ordered one */
 .table-cell:shortage {
     -fx-text-fill: -wm-danger;
 }
@@ -401,7 +401,7 @@
     -fx-text-fill: #2F4000;
 }
 
-/* A received delivery (E-40): green, so that it stays visible on a selected (lime) row */
+/* A received delivery: green, so that it stays visible on a selected (lime) row */
 .status-pill.status-received {
     -fx-background-color: #D9EEDC;
     -fx-text-fill: #1E5A2C;
@@ -469,7 +469,7 @@
     -fx-background-color: transparent;
 }
 
-/* Order window: sections folded with the arrow in their title (eased out, E-38), lists sharing their space by
+/* Order window: sections folded with the arrow in their title (eased out), lists sharing their space by
    dragging, a quantity field and buttons in the rows of its tables */
 
 .order-window,
@@ -672,7 +672,7 @@
     -fx-bar-fill: -wm-accent;
 }
 
-/* Order list: the selected order on two cards, the customer and the items, in an area that scrolls (E-38) */
+/* Order list: the selected order on two cards, the customer and the items, in an area that scrolls */
 
 .details-scroll,
 .details-scroll > .viewport {

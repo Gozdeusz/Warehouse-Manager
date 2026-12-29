@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+/** JDBC access to products and their physical stock. */
 public class ProductRepository {
 
     /** Product row locked for an order: stock and catalog price at this moment. */
@@ -24,7 +25,7 @@ public class ProductRepository {
                                 boolean active) {
     }
 
-    // reserved_quantity: units in unpaid orders whose 24 h reservation is still valid (TECHNICAL_DESIGN 3).
+    // reserved_quantity: units in unpaid orders whose 24 h reservation is still valid.
     private static final String SELECT_PRODUCT = """
             SELECT p.id, p.sku, p.name, p.category_id, c.name AS category_name,
                    p.manufacturer_id, m.name AS manufacturer_name, p.purchase_price, p.sale_price,
@@ -40,6 +41,7 @@ public class ProductRepository {
             JOIN manufacturers m ON m.id = p.manufacturer_id
             """;
 
+    /** Products matching the filter. */
     public List<Product> search(Connection connection, ProductFilter filter) throws SQLException {
         List<String> conditions = new ArrayList<>();
         List<Object> params = new ArrayList<>();
@@ -67,6 +69,7 @@ public class ProductRepository {
         }
     }
 
+    /** The product with the id, if it exists. */
     public Optional<Product> findById(Connection connection, long id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_PRODUCT + "WHERE p.id = ?")) {
             statement.setLong(1, id);
@@ -88,6 +91,7 @@ public class ProductRepository {
         }
     }
 
+    /** Adds an active product without stock and returns its id. */
     public long insert(Connection connection, ProductData data) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "INSERT INTO products (sku, name, category_id, manufacturer_id, purchase_price, sale_price, min_stock) "
@@ -99,6 +103,7 @@ public class ProductRepository {
         }
     }
 
+    /** Saves the product's details; the stock does not change here. */
     public void update(Connection connection, long id, ProductData data) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE products SET sku = ?, name = ?, category_id = ?, manufacturer_id = ?, purchase_price = ?, "
@@ -109,6 +114,7 @@ public class ProductRepository {
         }
     }
 
+    /** Activates or deactivates the product. */
     public void updateActive(Connection connection, long id, boolean active) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE products SET active = ? WHERE id = ?")) {
@@ -121,7 +127,8 @@ public class ProductRepository {
     /** Locks the products in ascending id order for a stock change; returns the ids of the active ones. */
     public Set<Long> lockActiveIds(Connection connection, Collection<Long> ids) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT id, active FROM products WHERE id IN (" + Jdbc.placeholders(ids.size()) + ") ORDER BY id FOR UPDATE")) {
+                "SELECT id, active FROM products WHERE id IN (" + Jdbc.placeholders(ids.size())
+                        + ") ORDER BY id FOR UPDATE")) {
             Jdbc.bind(statement, List.copyOf(ids));
             try (ResultSet rows = statement.executeQuery()) {
                 Set<Long> active = new HashSet<>();
@@ -158,6 +165,7 @@ public class ProductRepository {
         }
     }
 
+    /** Adds units to the physical stock. */
     public void increaseStock(Connection connection, long id, int quantity) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE products SET physical_stock = physical_stock + ? WHERE id = ?")) {

@@ -39,9 +39,9 @@ import java.util.function.Predicate;
 /**
  * Order list with the status actions of the selected order. Only actions allowed in its status are enabled.
  * While the view is open the list refreshes itself, which also ends overdue reservations. New orders are composed
- * in a window of their own. The search narrows the loaded list with every typed letter (E-37). The selected order is
- * shown on two cards, the customer and the items, in an area that scrolls when they are longer (E-38). An opened list
- * starts with its newest orders, the others follow a moment later (E-43).
+ * in a window of their own. The search narrows the loaded list with every typed letter. The selected order is
+ * shown on two cards, the customer and the items, in an area that scrolls when they are longer. An opened list
+ * starts with its newest orders, the others follow a moment later.
  */
 public class OrderListController {
 
@@ -159,7 +159,8 @@ public class OrderListController {
         statusFilter.setValue(startStatus);
         statusFilter.valueProperty().addListener((observable, previous, status) -> open());
         Tables.rows(table, shownOrders);
-        searchField.textProperty().addListener((observable, previous, text) -> shownOrders.setPredicate(matching(text)));
+        searchField.textProperty().addListener(
+                (observable, previous, text) -> shownOrders.setPredicate(matching(text)));
         table.getSelectionModel().selectedItemProperty().addListener((observable, previous, order) -> {
             if (!replacingRows) {
                 showDetails(order);
@@ -271,7 +272,7 @@ public class OrderListController {
         loader.load(() -> orderService.find(status), this::showOrders, error -> {
             log.warn("Automatic refresh of the order list failed", error);
             statusLabel.pseudoClassStateChanged(ERROR, true);
-            statusLabel.setText("Nie udało się odświeżyć listy zamówień. Spróbuj przyciskiem „Odśwież”.");
+            statusLabel.setText("Nie udało się odświeżyć listy zamówień.");
         });
     }
 
@@ -324,7 +325,9 @@ public class OrderListController {
         }
     }
 
-    /** Number or customer's name containing the text, or a phone that starts with its digits typed without the prefix. */
+    /**
+     * Number or customer's name containing the text, or a phone that starts with its digits typed without the prefix.
+     */
     private static Predicate<Order> matching(String text) {
         String query = text == null ? "" : text.strip().toLowerCase(Locale.ROOT);
         String digits = query.matches("[0-9 ()+-]+") ? Phones.withoutPrefix(query) : "";

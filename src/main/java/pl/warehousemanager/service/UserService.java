@@ -12,13 +12,15 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** User accounts (REQ 3.1). Every operation is for administrators only. */
+/** User accounts. Every operation is for administrators only. */
 public class UserService {
 
     private static final Pattern USERNAME = Pattern.compile("[A-Za-z0-9._-]{3,50}");
     private static final int MAX_FULL_NAME_LENGTH = 100;
-    private static final int MIN_PASSWORD_LENGTH = 8;
-    private static final int MAX_PASSWORD_LENGTH = 72;
+    /** Shortest password of every account, also of the main administrator created on an empty database. */
+    public static final int MIN_PASSWORD_LENGTH = 8;
+    /** Longest password: BCrypt uses only its first 72 bytes. */
+    public static final int MAX_PASSWORD_LENGTH = 72;
     private static final String USERNAME_TAKEN = "Login jest już zajęty.";
 
     private final TransactionRunner transactions;
@@ -34,11 +36,13 @@ public class UserService {
         this.session = session;
     }
 
+    /** All accounts. */
     public List<User> findAll() {
         session.requireAdmin();
         return transactions.inTransaction(users::findAll);
     }
 
+    /** Creates an active account; the password is saved as a BCrypt hash. */
     public User addUser(String username, String fullName, String password, Role role) {
         session.requireAdmin();
         String login = strip(username);
@@ -61,6 +65,7 @@ public class UserService {
         }
     }
 
+    /** Changes an account's role; the last active administrator keeps it. */
     public User changeRole(long userId, Role newRole) {
         session.requireAdmin();
         if (newRole == null) {
@@ -82,6 +87,7 @@ public class UserService {
         return changed;
     }
 
+    /** Activates or deactivates an account; the last active administrator stays active. */
     public User setActive(long userId, boolean active) {
         session.requireAdmin();
         User changed = transactions.inTransaction(connection -> {
@@ -112,7 +118,8 @@ public class UserService {
     private static void validateNewUser(String username, String fullName, String password, Role role) {
         if (!USERNAME.matcher(username).matches()) {
             throw new ValidationException(
-                    "Login musi mieć od 3 do 50 znaków: litery bez polskich znaków, cyfry, kropka, podkreślnik lub myślnik.");
+                    "Login musi mieć od 3 do 50 znaków: litery bez polskich znaków, cyfry, kropka, "
+                            + "podkreślnik lub myślnik.");
         }
         if (fullName.isEmpty()) {
             throw new ValidationException("Podaj imię i nazwisko.");

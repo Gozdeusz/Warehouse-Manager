@@ -15,6 +15,7 @@ import pl.warehousemanager.model.User;
 import pl.warehousemanager.service.SessionContext;
 import pl.warehousemanager.service.UserService;
 
+/** Settings tab with the user accounts: a list, a new account, role changes and deactivation. */
 public class UsersController {
 
     @FXML

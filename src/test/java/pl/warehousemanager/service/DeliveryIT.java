@@ -74,7 +74,8 @@ class DeliveryIT {
     @BeforeEach
     void loadDemoDataAsEmployee() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
         session = new SessionContext();
         session.start(transactions.inTransaction(connection -> users.findCredentials(connection, "jkowalski"))
                 .orElseThrow().user());
@@ -82,7 +83,6 @@ class DeliveryIT {
         historyService = new StockHistoryService(transactions, movements, session);
     }
 
-    // IT-01
     @Test
     void receivingMultiLineDeliveryIncreasesStockByReceivedQuantitiesAndRecordsMovements() throws SQLException {
         DeliveryService deliveryService = deliveryService(new DeliveryRepository());
@@ -131,7 +131,6 @@ class DeliveryIT {
         assertEquals(3, items.get("TV-003").missing());
     }
 
-    // IT-02
     @Test
     void failureWhileReceivingRollsBackWholeReceipt() throws SQLException {
         DeliveryRepository failingOnSecondItem = new DeliveryRepository() {
@@ -240,7 +239,7 @@ class DeliveryIT {
         assertEquals(5, product("AU-003").physicalStock());
     }
 
-    /** The opened history starts with the newest movements and gets the others a moment later (E-43). */
+    /** The opened history starts with the newest movements and gets the others a moment later. */
     @Test
     void newestMovementsAreBeginningOfHistory() {
         MovementFilter sold = new MovementFilter(MovementType.ORDER_OUT, null, null);

@@ -15,8 +15,10 @@ import java.io.UncheckedIOException;
 /** Loads FXML views (controllers come from the factory) and switches the window's screen. */
 public final class Navigator {
 
+    /** Creates a view's controller with the services it needs. */
     @FunctionalInterface
     public interface ControllerFactory {
+        /** A controller of the type for a view the navigator loads. */
         Object create(Class<?> type, Navigator navigator);
     }
 
@@ -30,15 +32,18 @@ public final class Navigator {
     private final Stage stage;
     private final ControllerFactory controllers;
 
+    /** Navigator showing its screens in the window. */
     public Navigator(Stage stage, ControllerFactory controllers) {
         this.stage = stage;
         this.controllers = controllers;
     }
 
+    /** Shows the login screen. */
     public void showLogin() {
         showScreen(View.LOGIN);
     }
 
+    /** Shows the main window. */
     public void showMain() {
         showScreen(View.MAIN);
     }

@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Main panel and statistics on the demo data (TESTING IT-13); dates are counted from the database's today. */
+/** Main panel and statistics on the demo data; dates are counted from the database's today. */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class StatisticsIT {
 
@@ -64,7 +64,8 @@ class StatisticsIT {
     @BeforeEach
     void loadDemoDataAsEmployee() throws SQLException {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
         SessionContext session = new SessionContext();
         session.start(transactions.inTransaction(connection -> users.findCredentials(connection, "jkowalski"))
                 .orElseThrow().user());
@@ -103,7 +104,6 @@ class StatisticsIT {
         assertEquals(OrderStatus.EXPIRED, summary.recentOrders().getFirst().status());
     }
 
-    // IT-13
     @Test
     void dailyRevenueCountsOnlyCompletedOrders() throws SQLException {
         // completion dates on NEW, PAID, SHIPPED, CANCELLED and EXPIRED orders must not count

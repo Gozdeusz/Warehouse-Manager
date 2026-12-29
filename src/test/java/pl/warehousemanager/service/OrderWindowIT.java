@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The order window (E-35, E-37): the first "+" creates an order awaiting payment and every next one adds units to it,
+ * The order window: the first "+" creates an order awaiting payment and every next one adds units to it,
  * reserved at once for everyone, "−" takes one off. Only the author changes it there, and only while it awaits payment.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -72,7 +72,8 @@ class OrderWindowIT {
     @BeforeEach
     void loadDemoData() {
         database.recreateSchema();
-        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, users, TestDatabase.DATA_SCRIPT)
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
         ProductRepository products = new ProductRepository();
         StockMovementRepository movements = new StockMovementRepository();
         SessionContext janSession = session("jkowalski");

@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The demo data described in doc/DEMO_DATA.md: half a year of a small shop ending at the moment of loading. Whatever
+ * The demo data: half a year of a small shop ending at the moment of loading. Whatever
  * day it is loaded on, it must look as if it was entered with the application.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -31,7 +31,8 @@ class DemoDataIT {
         database = TestDatabase.open();
         database.recreateSchema();
         TransactionRunner transactions = new TransactionRunner(database.dataSource());
-        assertTrue(new InitialDataLoader(transactions, new UserRepository()).loadIfEmpty(true));
+        assertTrue(new InitialDataLoader(transactions, new UserRepository())
+                .loadIfEmpty(TestDatabase.ADMIN_PASSWORD, true));
     }
 
     @AfterAll
@@ -122,7 +123,7 @@ class DemoDataIT {
                                            FROM stock_movements m WHERE m.product_id = p.id)"""));
         assertEquals(0, count("""
                 SELECT COUNT(*) FROM (SELECT SUM(quantity_delta) OVER (PARTITION BY product_id
-                                                                       ORDER BY created_at, quantity_delta DESC, id) AS stock
+                                          ORDER BY created_at, quantity_delta DESC, id) AS stock
                                       FROM stock_movements) AS history
                 WHERE stock < 0"""));
     }
@@ -180,7 +181,8 @@ class DemoDataIT {
 
     @Test
     void documentNumbersFollowApplicationFormatWithoutGaps() throws SQLException {
-        assertEquals(0, count("SELECT COUNT(*) FROM deliveries WHERE delivery_number <> CONCAT('PZ/', LPAD(id, 6, '0'))"));
+        assertEquals(0, count(
+                "SELECT COUNT(*) FROM deliveries WHERE delivery_number <> CONCAT('PZ/', LPAD(id, 6, '0'))"));
         assertEquals(0, count("SELECT COUNT(*) FROM orders WHERE order_number <> CONCAT('ZAM/', LPAD(id, 6, '0'))"));
         assertEquals(0, count("SELECT COUNT(*) - MAX(id) FROM deliveries"));
         assertEquals(0, count("SELECT COUNT(*) - MAX(id) FROM orders"));

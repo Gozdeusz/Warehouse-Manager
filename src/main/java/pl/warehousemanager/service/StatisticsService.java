@@ -21,10 +21,10 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Main panel and the three charts of the Statistics view (REQ 3.6), for every logged-in user. */
+/** Main panel and the three charts of the Statistics view, for every logged-in user. */
 public class StatisticsService {
 
-    /** The longest period a chart may cover (E-33). */
+    /** The longest period a chart may cover. */
     public static final int MAX_DAYS = 90;
     private static final int RECENT = 5;
     private static final BigDecimal NO_REVENUE = new BigDecimal("0.00");

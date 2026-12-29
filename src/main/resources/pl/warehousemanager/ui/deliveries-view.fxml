@@ -39,7 +39,7 @@
             <TableColumn fx:id="valueColumn" styleClass="number" text="Wartość (zł)" prefWidth="110" minWidth="96"/>
         </columns>
     </TableView>
-    <!-- The scroll bar always takes its place: the item columns are fitted to a width that does not change (E-40) -->
+    <!-- The scroll bar always takes its place: the item columns are fitted to a width that does not change -->
     <ScrollPane styleClass="details-scroll" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" vbarPolicy="ALWAYS"
                 prefHeight="185" minHeight="140" focusTraversable="false">
         <HBox spacing="12">

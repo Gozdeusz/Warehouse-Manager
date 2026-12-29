@@ -36,7 +36,7 @@ class SessionContextTest {
         assertEquals(Optional.empty(), session.currentUser());
     }
 
-    /** A change of the user's own account ends in the background, where it may meet a click on "Wyloguj" (E-43). */
+    /** A change of the user's own account ends in the background, where it may meet a click on "Wyloguj". */
     @Test
     void logoutDuringChangeOfAccountIsFinal() {
         User changed = mock(User.class);

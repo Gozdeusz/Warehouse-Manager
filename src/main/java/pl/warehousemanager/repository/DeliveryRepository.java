@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/** JDBC access to deliveries and their items. */
 public class DeliveryRepository {
 
     /**
@@ -37,10 +38,10 @@ public class DeliveryRepository {
             JOIN users u ON u.id = d.created_by
             LEFT JOIN users r ON r.id = d.received_by
             """;
-    /** The date a delivery is filtered and sorted by: of its receipt, or of the order while it waits (E-40). */
+    /** The date a delivery is filtered and sorted by: of its receipt, or of the order while it waits. */
     private static final String DELIVERY_DATE = "COALESCE(d.received_at, d.created_at)";
 
-    /** A delivery locked for its receipt (E-40). */
+    /** A delivery locked for its receipt. */
     public record LockedDelivery(String number, DeliveryStatus status) {
     }
 
@@ -60,6 +61,7 @@ public class DeliveryRepository {
         }
     }
 
+    /** Sets the delivery number, which is built from its id. */
     public void updateNumber(Connection connection, long id, String number) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE deliveries SET delivery_number = ? WHERE id = ?")) {
@@ -69,6 +71,7 @@ public class DeliveryRepository {
         }
     }
 
+    /** Adds an ordered item; its received quantity stays empty until the receipt. */
     public void insertItem(Connection connection, long deliveryId, DeliveryLine line) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "INSERT INTO delivery_items (delivery_id, product_id, ordered_quantity, unit_purchase_price) "
@@ -99,6 +102,7 @@ public class DeliveryRepository {
         }
     }
 
+    /** Saves the received quantity of one item. */
     public void receiveItem(Connection connection, long deliveryId, long productId, int quantity) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE delivery_items SET received_quantity = ? WHERE delivery_id = ? AND product_id = ?")) {
@@ -138,12 +142,14 @@ public class DeliveryRepository {
         }
         String where = conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions) + "\n";
         try (PreparedStatement statement = connection.prepareStatement(
-                SELECT_DELIVERY + where + "ORDER BY d.status = 'ORDERED' DESC, " + DELIVERY_DATE + " DESC, d.id DESC")) {
+                SELECT_DELIVERY + where + "ORDER BY d.status = 'ORDERED' DESC, " + DELIVERY_DATE
+                        + " DESC, d.id DESC")) {
             Jdbc.bind(statement, params);
             return Jdbc.list(statement, DeliveryRepository::map);
         }
     }
 
+    /** Items of the delivery with their products' SKU and name, by product id. */
     public List<DeliveryItem> findItems(Connection connection, long deliveryId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement("""
                 SELECT di.product_id, p.sku, p.name, di.ordered_quantity, di.received_quantity, di.unit_purchase_price

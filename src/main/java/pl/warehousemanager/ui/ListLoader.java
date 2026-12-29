@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 import java.util.function.IntFunction;
 
 /**
- * Loads the rows of one list in the background (E-43). Only the latest request shows its rows: an earlier one that took
+ * Loads the rows of one list in the background. Only the latest request shows its rows: an earlier one that took
  * longer, e.g. when the filter was changed twice in a row, can no longer replace them.
  */
 final class ListLoader {

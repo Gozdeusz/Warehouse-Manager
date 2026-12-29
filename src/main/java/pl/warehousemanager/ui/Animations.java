@@ -15,7 +15,7 @@ final class Animations {
 
     /**
      * Passes a value rising from 0 to 1, eased out, with every frame. A frame that takes long, e.g. the first layout of
-     * a view, delays the animation instead of cutting off its beginning (E-43).
+     * a view, delays the animation instead of cutting off its beginning.
      */
     static AnimationTimer play(Duration duration, DoubleConsumer onFrame) {
         AnimationTimer animation = new AnimationTimer() {

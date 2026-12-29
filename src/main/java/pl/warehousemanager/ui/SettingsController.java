@@ -9,8 +9,8 @@ import pl.warehousemanager.service.DictionaryService;
 import java.util.function.Supplier;
 
 /**
- * Administrator's settings (REQ 3.1): accounts and dictionaries, each on its own tab, loaded when it is opened for the
- * first time (E-43).
+ * Administrator's settings: accounts and dictionaries, each on its own tab, loaded when it is opened for the
+ * first time.
  */
 public class SettingsController {
 

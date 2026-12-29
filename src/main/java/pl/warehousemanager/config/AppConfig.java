@@ -7,8 +7,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-public record AppConfig(String dbUrl, String dbUser, String dbPassword, boolean demo) {
+/**
+ * Settings from {@code application.properties}: the database connection, the demo mode and the password of the main
+ * administrator created on an empty database.
+ */
+public record AppConfig(String dbUrl, String dbUser, String dbPassword, boolean demo, String adminPassword) {
 
+    /** Reads the file; the database URL and user are required, the other keys are optional. */
     public static AppConfig load(Path file) throws IOException {
         if (!Files.exists(file)) {
             throw new IllegalStateException("Missing " + file.toAbsolutePath()
@@ -22,7 +27,8 @@ public record AppConfig(String dbUrl, String dbUser, String dbPassword, boolean 
                 required(properties, "db.url", file),
                 required(properties, "db.user", file),
                 properties.getProperty("db.password", ""),
-                Boolean.parseBoolean(properties.getProperty("app.demo", "false").strip()));
+                Boolean.parseBoolean(properties.getProperty("app.demo", "false").strip()),
+                properties.getProperty("app.admin.password", ""));
     }
 
     private static String required(Properties properties, String key, Path file) {
